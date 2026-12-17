@@ -89,7 +89,6 @@ function loadSavedChatIds() {
     } catch (err) {
         console.error('⚠️ Gagal memuat chatids.json:', err.message);
     }
-    // Default fallback jika file belum ada
     return new Set([TELEGRAM_CHAT_ID]);
 }
 
@@ -181,7 +180,6 @@ async function updateCustomerCache() {
                         };
                     }
 
-                    // Kirim broadcast ke semua chat_id permanen yang tersimpan
                     activeChatIds.forEach(targetChatId => {
                         sendTelegramAlert(msg, replyMarkup, targetChatId);
                     });
@@ -508,7 +506,6 @@ app.post('/api/telegram-webhook', async (req, res) => {
     try {
         const update = req.body;
 
-        // 1. Tangani pesan teks masuk (/start)
         if (update && update.message && update.message.text) {
             const chatId = String(update.message.chat.id);
             const text = update.message.text.trim();
@@ -518,7 +515,7 @@ app.post('/api/telegram-webhook', async (req, res) => {
             if (text === '/start') {
                 if (!activeChatIds.has(chatId)) {
                     activeChatIds.add(chatId);
-                    saveChatIdsToDisk(); // Simpan permanen ke file JSON
+                    saveChatIdsToDisk();
                 }
 
                 await sendTelegramAlert(
@@ -532,7 +529,6 @@ app.post('/api/telegram-webhook', async (req, res) => {
             return;
         }
 
-        // 2. Tangani klik tombol interaktif (Cek Redaman OLT)
         if (!update || !update.callback_query) return;
 
         const callbackQuery = update.callback_query;
@@ -555,7 +551,6 @@ app.post('/api/telegram-webhook', async (req, res) => {
         const username = payload.substring(firstUnderscore + 1);
         const chatId = String(callbackQuery.message?.chat?.id || TELEGRAM_CHAT_ID);
 
-        // Pastikan pengklik tombol juga tercatat secara permanen
         if (!activeChatIds.has(chatId)) {
             activeChatIds.add(chatId);
             saveChatIdsToDisk();
