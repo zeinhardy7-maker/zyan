@@ -39,6 +39,13 @@ module.exports = {
                 // Urutan 4: HSAirpo
                 { type: 'HSAirpo', label: 'HSAirpo Sukamelang', ip: '103.191.165.100', port: 9900, user: 'root', pass: 'admin' }
             ]
+        },
+        jabong: {
+            label: 'Jabong',
+            mikrotik: { host: '103.191.165.34', port: 8725, user: 'berry', pass: 'Subang21' },
+            olts: [
+                { type: 'Hioso', label: 'Hioso Jabong', ip: '103.191.165.34', port: 8422, user: 'admin', pass: 'admin', iframe: true }
+            ]
         }
     }
 };
