@@ -165,7 +165,7 @@
         <button onclick="toggleMenu(false);openModal('health-modal')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-sm font-bold text-left bg-purple-500/10 border-purple-500/30 text-purple-400"><i class="fa-solid fa-heart-pulse w-5 text-center"></i>System Health</button>
       </section>
 
-      <p class="text-[10px] text-slate-500 font-mono leading-relaxed"><i class="fa-solid fa-server"></i> Cluster: Panglejar • Perum • Cibarola • Sukamelang</p>
+      <p class="text-[10px] text-slate-500 font-mono leading-relaxed"><i class="fa-solid fa-server"></i> Cluster: Panglejar • Perum • Cibarola • Sukamelang • Jabong</p>
     </div>
   </aside>
 
@@ -185,6 +185,7 @@
           <option value="Perum">Perum</option>
           <option value="Cibarola">Cibarola</option>
           <option value="Sukamelang">Sukamelang</option>
+          <option value="Jabong">Jabong</option>
         </select>
       </div>
 
@@ -209,7 +210,12 @@
       </div>
     </div>
 
-    <!-- VIEW 2: LIVE SNMP TRAP STREAM -->
+    <!-- VIEW 2: TOPOLOGI PON PORT -->
+    <div id="view-topology" class="hidden space-y-3">
+      <div id="topology-grid-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+
+    <!-- VIEW 3: LIVE SNMP TRAP STREAM -->
     <div id="view-console" class="hidden space-y-4">
       <div class="glass-card rounded-2xl p-3 font-mono text-xs">
         <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5 mb-3">
@@ -486,7 +492,7 @@
       viewList = customers.filter(c => {
         if (nodeSel !== 'ALL' && !c.node.toLowerCase().includes(nodeSel.toLowerCase())) return false;
         if (currentFilter === 'ONLINE' && c.status !== 'ONLINE') return false;
-        if (currentFilter === 'LOS' && c.status === 'ONLINE') return false; // Tab Offline tampilkan semua yang bukan Online
+        if (currentFilter === 'LOS' && c.status === 'ONLINE') return false;
         if (currentPonMacs !== null) {
           const m = c.mac.replace(/[:-]/g, '').toLowerCase();
           if (!currentPonMacs.some(x => x.replace(/[:-]/g, '').toLowerCase() === m)) return false;
@@ -510,7 +516,6 @@
         const rxCls = !online ? 'text-slate-600' : (rxNum < -25 ? 'text-orange-400' : 'text-purple-300');
         const name = String(c.name).replace(/</g, '&lt;');
         
-        // Format teks redaman
         const redamanText = (online && c.rx && c.rx !== '-' && c.rx !== 'Tdk Ditemukan') ? `${c.rx} dBm` : '';
 
         return `<button onclick="openDiagByIdx(${i})" class="row-tap w-full text-left flex items-center gap-3 px-3.5 py-3 hover:bg-slate-800/50 transition border-b border-transparent hover:border-slate-800">
@@ -609,7 +614,6 @@
         currentDiagUser = name;
         currentDiagNode = node;
 
-        // Setel tampilan awal saat loading
         document.getElementById('diag-name').innerText = name;
         document.getElementById('diag-server').innerText = `Server Node: ${node}`;
         document.getElementById('diag-mac').innerText = mac;
@@ -618,7 +622,6 @@
         const diagStatus = document.getElementById('diag-status');
         const trapBox = document.getElementById('diag-trap-box');
         
-        // Reset animasi kotak RX
         const boxRx = document.getElementById('box-rx');
         boxRx.className = 'bg-slate-950 p-3 rounded-xl border border-slate-800 transition-all duration-300'; 
 
@@ -636,9 +639,7 @@
 
         openModal('diag-modal');
 
-        // LOGIKA BARU: Manual Eksekusi Cek Redaman & Animasi
         if (status === 'ONLINE') {
-            // Berikan animasi Glow Cyan berkedip lambat (IDLE)
             boxRx.classList.add('rx-box-idle');
             document.getElementById('diag-rx').innerHTML = '<span class="text-sky-400 text-[11px] font-bold flex items-center gap-1.5 mt-1"><i class="fa-solid fa-hand-point-down fa-bounce text-sm"></i> KLIK CEK REDAMAN</span>';
             
@@ -655,7 +656,6 @@
         }
     }
 
-    // === FUNGSI EKSEKUSI MANUAL CEK REDAMAN DENGAN QUEUE & NOTIF ===
     async function eksekusiCekRedaman() {
         if (!currentDiagUser || !currentDiagNode) return;
 
@@ -663,7 +663,6 @@
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan...';
         
-        // Ubah animasi kotak jadi Amber (LOADING)
         const boxRx = document.getElementById('box-rx');
         boxRx.classList.remove('rx-box-idle');
         boxRx.classList.add('rx-box-loading');
@@ -675,7 +674,6 @@
             const dataServer = await resServer.json();
             if (dataServer.success) serverKey = dataServer.serverKey;
 
-            // Tembak API
             const res = await fetch('/api/cek-redaman', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -683,7 +681,6 @@
             });
             const data = await res.json();
             
-            // Masuk Polling Antrean
             if (data.queueId) {
                 pollCekRedamanResultQueue(data.queueId);
             }
@@ -705,7 +702,6 @@
                 const res = await fetch(`/api/queue-result/${queueId}`);
                 const data = await res.json();
                 
-                // STATUS 1: MENGANTRE (Tetap Amber Loading)
                 if (data.status === 'pending') {
                     if (lastPosition !== data.position) {
                         showToast('MENGANTRE', `Anda berada di antrian ke-${data.position}. Mohon tunggu.`, 'amber');
@@ -714,7 +710,6 @@
                     document.getElementById('diag-rx').innerHTML = `<span class="text-amber-400 text-[11px] font-bold flex items-center gap-1.5 mt-1"><i class="fa-solid fa-hourglass-half fa-spin text-sm"></i> ANTRIAN KE-${data.position}</span>`;
                     document.getElementById('btn-cek-redaman').innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Antri (${data.position})...`;
                 } 
-                // STATUS 2: GILIRAN TIBA / SEDANG SCAN (Animasi Turbo Cyan)
                 else if (data.status === 'processing') {
                     if (!hasNotifiedProcessing) {
                         showToast('ANTRIAN SELESAI', 'Otomatis memindai redaman ke OLT!', 'cyan');
@@ -727,7 +722,6 @@
                         document.getElementById('btn-cek-redaman').innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat"></i> Memindai...';
                     }
                 } 
-                // STATUS 3: SELESAI (Warna Ungu Finish)
                 else if (data.status === 'done') {
                     clearInterval(interval);
                     let redamanText = "Tdk Ditemukan";
@@ -744,7 +738,6 @@
                     btnCek.disabled = false;
                     btnCek.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Cek Redaman';
                 } 
-                // STATUS 4: ERROR
                 else if (data.status === 'error') {
                     clearInterval(interval);
                     boxRx.classList.remove('rx-box-loading', 'rx-box-scanning');
@@ -760,7 +753,6 @@
         }, 2000);
     }
 
-    // === FUNGSI REMOTE IP PELANGGAN ===
     function eksekusiRemote() {
         const ip = document.getElementById('diag-ip').innerText;
         if (!ip || ip === 'Dynamic' || ip === '-' || ip.includes('Error') || ip === '192.168.0.1') {
@@ -771,7 +763,6 @@
         showToast('MEMBUKA TAB BARU', `Menghubungkan ke http://${ip}`, 'cyan');
     }
 
-    // Eksekusi Buka Isolir Menggantikan Test Ping
     async function eksekusiBukaIsolir() {
       if (!currentDiagUser || !currentDiagNode) {
         showToast('ERROR', 'Data pelanggan tidak ditemukan', 'rose');
@@ -835,7 +826,6 @@
       }, 2000);
     }
 
-    // Eksekusi Reboot ONT / Reset Session PPPoE
     async function eksekusiRebootOnt() {
       if (!currentDiagUser || !currentDiagNode) {
         showToast('ERROR', 'Data pelanggan tidak ditemukan', 'rose');
@@ -908,9 +898,6 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // ==========================================
-    // SISTEM DETEKSI ALARM PUTUS JALUR (SNMP TRAP BURST)
-    // ==========================================
     let trapCounters = {};
     const socket = io();
     
@@ -921,14 +908,12 @@
     socket.on('nms_olt_event', (data) => {
       addConsoleLog(data.type, `${data.oltName} -> ${data.message}`);
       
-      // 1. Update status dot merah/kuning di tabel web
       let match = customers.find(c => c.mac.toLowerCase() === data.macAddress?.toLowerCase());
       if (match) {
         match.status = data.type;
         renderTable(true);
       }
 
-      // 2. LOGIKA ALARM MASSAL PER OLT SPESIFIK
       if (data.type === 'LOS' || data.type === 'DYING_GASP') {
           let key = data.oltName + '_' + data.type; 
           
@@ -938,13 +923,11 @@
           
           trapCounters[key].count++; 
           
-          // TRESHOLD: Jika tembus minimal 8 pelanggan dari OLT ini
           if (trapCounters[key].count >= 8) {
               triggerMassOutageAlarm(data.oltName, trapCounters[key].count, data.type);
               trapCounters[key].count = 0; 
           }
 
-          // WINDOW TIMER: Reset hitungan setelah 15 detik
           clearTimeout(trapCounters[key].timer);
           trapCounters[key].timer = setTimeout(() => {
               if (trapCounters[key]) trapCounters[key].count = 0;
@@ -975,7 +958,6 @@
         }
     }
 
-    // SOCKET PENDETEKSI HASIL REDAMAN (SOCKET.IO)
     socket.on('realtime_redaman_result', (data) => {
       if (currentDiagUser && data.username.toLowerCase() === currentDiagUser.toLowerCase()) {
          let redamanText = "Tdk Ditemukan";
@@ -986,7 +968,6 @@
              }
          }
 
-         // Animasi Finish (Ungu Statis)
          const boxRx = document.getElementById('box-rx');
          if (boxRx) {
              boxRx.classList.remove('rx-box-loading', 'rx-box-scanning');
