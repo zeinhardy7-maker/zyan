@@ -1,240 +1,599 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>NMS RnB Network</title>
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RNB//OPTIC — Optical Attenuation Workbench</title>
+
+  <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            noc: {
-              bg: '#040711',
-              card: 'rgba(13, 20, 36, 0.9)',
-              border: 'rgba(30, 41, 59, 0.8)',
-              cyan: '#00f0ff',
-              emerald: '#10b981',
-              amber: '#f59e0b',
-              rose: '#f43f5e',
-              purple: '#a855f7',
-              blue: '#3b82f6'
-            }
+            paper: '#F2EFE9',
+            stone: '#EAE6DD',
+            ink: '#141412',
+            frame: '#1C1B18',
+            rule: '#D3CEC2',
+            muted: '#5C5951',
+            emeraldOp: '#0D7A54',
+            emeraldTint: '#E3F3EC',
+            amberOp: '#C27400',
+            amberTint: '#FDF1DC',
+            crimsonOp: '#C9242E',
+            crimsonTint: '#FCE5E7',
+            signalOrange: '#FF4F17'
           },
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+            sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
           }
         }
       }
-    }
+    };
   </script>
 
-  <!-- Google Fonts & Font Awesome Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
   <style>
-    .chip { flex-shrink: 0; padding: 0.55rem 0.9rem; border-radius: 9999px; font-size: 12px; font-weight: 700; border: 1px solid #1e293b; background: #0f172a; color: #cbd5e1; white-space: nowrap; }
-    .chip.on { background: #00f0ff; color: #000; border-color: #00f0ff; }
-    .chip span { font-family: "JetBrains Mono", monospace; opacity: .85; margin-left: 2px; }
-    .nav-btn { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
-    .nav-btn.on { background: rgba(0,240,255,.1); border-color: rgba(0,240,255,.4); color: #00f0ff; }
-    body {
-      background-color: #040711;
-      color: #f1f5f9;
-      background-image: 
-        radial-gradient(circle at 12% 12%, rgba(0, 240, 255, 0.05) 0%, transparent 45%),
-        radial-gradient(circle at 88% 88%, rgba(244, 63, 94, 0.05) 0%, transparent 45%);
+    :root {
+      --paper: #F2EFE9;
+      --surface: #FFFFFF;
+      --stone: #EAE6DD;
+      --ink: #141412;
+      --frame: #1C1B18;
+      --rule: #D3CEC2;
+      --muted: #5C5951;
+      --emerald: #0D7A54;
+      --emerald-tint: #E3F3EC;
+      --amber: #C27400;
+      --amber-tint: #FDF1DC;
+      --crimson: #C9242E;
+      --crimson-tint: #FCE5E7;
+      --orange: #FF4F17;
     }
 
-    .glass-card {
-      background: rgba(13, 20, 36, 0.85);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(51, 65, 85, 0.6);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    .glass-glow-cyan { border-color: rgba(0, 240, 255, 0.4); box-shadow: 0 0 20px -5px rgba(0, 240, 255, 0.2); }
-    .glass-glow-amber { border-color: rgba(245, 158, 11, 0.5); box-shadow: 0 0 20px -5px rgba(245, 158, 11, 0.2); }
-    .glass-glow-rose { border-color: rgba(244, 63, 94, 0.5); box-shadow: 0 0 20px -5px rgba(244, 63, 94, 0.2); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 
+    /* Sharp structural borders */
+    .bd-frame { border: 1px solid var(--frame); }
+    .bd-rule { border: 1px solid var(--rule); }
+    .bd-t-frame { border-top: 1px solid var(--frame); }
+    .bd-b-frame { border-bottom: 1px solid var(--frame); }
+    .bd-l-frame { border-left: 1px solid var(--frame); }
+    .bd-r-frame { border-right: 1px solid var(--frame); }
+    .bd-b-rule { border-bottom: 1px solid var(--rule); }
+    .bd-t-rule { border-top: 1px solid var(--rule); }
+    .bd-r-rule { border-right: 1px solid var(--rule); }
+
+    /* Diagonal hatch pattern for LOS / Offline & Critical zones */
+    .hatch-los {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #1C1B18,
+        #1C1B18 3px,
+        #3A3832 3px,
+        #3A3832 6px
+      );
+    }
+    .hatch-light {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(28, 27, 24, 0.06),
+        rgba(28, 27, 24, 0.06) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    /* Tactile hardware button style */
+    .hw-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 8px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--frame);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .hw-btn:hover:not(:disabled) {
+      background: var(--stone);
+    }
+    .hw-btn:active:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .hw-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .hw-btn-orange {
+      background: var(--orange);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .hw-btn-orange:hover:not(:disabled) { background: #E6410D; }
+    .hw-btn-ink {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .hw-btn-ink:hover:not(:disabled) { background: #2D2B27; }
+    .hw-btn-crimson {
+      background: var(--crimson);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .hw-btn-crimson:hover:not(:disabled) { background: #A91B24; }
+    .hw-btn-flat {
+      box-shadow: none;
+    }
+    .hw-btn-flat:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    /* Hairline inputs */
+    .field-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--frame);
+      border-radius: 2px;
+      padding: 7px 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: var(--ink);
+      outline: none;
+      transition: background 0.1s ease;
+    }
+    .field-input:focus {
+      background: #FFFDF8;
+      box-shadow: inset 0 0 0 1px var(--orange);
+    }
+    .field-input::placeholder { color: #8A867C; }
+
+    /* View switcher */
+    .nav-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      padding: 0 12px;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      color: var(--muted);
+      border-right: 1px solid var(--frame);
+      cursor: pointer;
+      transition: background 0.1s ease, color 0.1s ease;
+      white-space: nowrap;
+    }
+    .nav-tab:last-child { border-right: none; }
+    .nav-tab:hover { background: var(--stone); color: var(--ink); }
+    .nav-tab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    /* Custom subtle scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #040711; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: var(--stone); }
+    ::-webkit-scrollbar-thumb { background: #9C968A; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--ink); }
 
-    .pulse-glow-green { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulseGreen 2s infinite; }
-    .pulse-glow-amber { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.8); animation: pulseAmber 1.2s infinite; }
-    .pulse-glow-rose { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.9); animation: pulseRose 0.9s infinite; }
+    /* Pulse indicator */
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .pulse-dot { animation: blinkDot 1.6s infinite ease-in-out; }
 
-    @keyframes pulseGreen { 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } }
-    @keyframes pulseAmber { 70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); } }
-    @keyframes pulseRose { 70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); } }
+    /* Scanning stripe progress */
+    @keyframes scanMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 24px 0; }
+    }
+    .scan-bar {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        var(--orange),
+        var(--orange) 6px,
+        #FF7A4D 6px,
+        #FF7A4D 12px
+      );
+      background-size: 24px 24px;
+      animation: scanMove 0.6s linear infinite;
+    }
 
-    html { -webkit-tap-highlight-color: transparent; }
-    body { overscroll-behavior-y: none; }
-    @media (max-width: 640px) { input, select { font-size: 16px !important; } }
-    .no-sb { scrollbar-width: none; } .no-sb::-webkit-scrollbar { display: none; }
-    .row-tap:active { background: rgba(30, 41, 59, 0.7); }
+    /* Mobile layout helpers */
+    @media (max-width: 767px) {
+      .desktop-only { display: none !important; }
+      body { padding-bottom: 58px; }
+    }
+    @media (min-width: 768px) {
+      .mobile-only { display: none !important; }
+    }
 
-    /* ========================================== */
-    /* ANIMASI KHUSUS KOTAK DAYA OPTIK RX         */
-    /* ========================================== */
-    .rx-box-idle { border-color: rgba(56, 189, 248, 0.8) !important; box-shadow: 0 0 15px rgba(56, 189, 248, 0.2) inset, 0 0 10px rgba(56, 189, 248, 0.4) !important; animation: pulseRxIdle 2s infinite; }
-    .rx-box-loading { border-color: rgba(245, 158, 11, 0.8) !important; box-shadow: 0 0 15px rgba(245, 158, 11, 0.2) inset, 0 0 10px rgba(245, 158, 11, 0.4) !important; animation: pulseRxLoading 1.5s infinite; background-color: rgba(245, 158, 11, 0.05); }
-    .rx-box-scanning { border-color: rgba(0, 240, 255, 0.9) !important; box-shadow: 0 0 20px rgba(0, 240, 255, 0.3) inset, 0 0 15px rgba(0, 240, 255, 0.5) !important; animation: pulseRxScanning 0.8s infinite; background-color: rgba(0, 240, 255, 0.1); }
-    .rx-box-done { border-color: rgba(168, 85, 247, 0.8) !important; background-color: rgba(168, 85, 247, 0.15); box-shadow: 0 0 15px rgba(168, 85, 247, 0.2) inset !important; }
+    /* Selected signal rail item */
+    .rail-row {
+      position: relative;
+      cursor: pointer;
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper);
+      transition: background 0.1s ease;
+    }
+    .rail-row:hover { background: #FAF8F4; }
+    .rail-row.selected {
+      background: var(--surface);
+      box-shadow: inset 4px 0 0 var(--orange), inset 0 -1px 0 var(--ink), inset 0 1px 0 var(--ink);
+    }
 
-    @keyframes pulseRxIdle { 0%, 100% { border-color: rgba(56, 189, 248, 0.8) !important; } 50% { border-color: rgba(56, 189, 248, 0.3) !important; box-shadow: none !important; } }
-    @keyframes pulseRxLoading { 0%, 100% { border-color: rgba(245, 158, 11, 0.8) !important; } 50% { border-color: rgba(245, 158, 11, 0.3) !important; box-shadow: none !important; } }
-    @keyframes pulseRxScanning { 0%, 100% { border-color: rgba(0, 240, 255, 0.9) !important; } 50% { border-color: rgba(0, 240, 255, 0.4) !important; transform: scale(1.02); } }
+    /* Bottom ticker drawer */
+    #bottom-drawer {
+      transition: height 0.18s ease;
+    }
   </style>
 </head>
+<body class="min-h-screen flex flex-col">
 
-<body class="min-h-screen flex flex-col overflow-x-hidden font-sans antialiased selection:bg-cyan-500 selection:text-black">
+  <!-- ===================================================================== -->
+  <!-- 1. TOP COMMAND STRIP (Sticky 52px hairline bar)                       -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 h-[52px] bg-paper bd-b-frame flex items-center justify-between px-3 md:px-4 gap-3">
+    <!-- Left: Industrial Wordmark -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-1.5 cursor-pointer" onclick="switchView('workbench')">
+        <span class="w-3.5 h-3.5 bg-signalOrange inline-block bd-frame"></span>
+        <span class="font-bold text-[15px] tracking-tight leading-none">RNB<span class="text-muted font-normal">//</span>OPTIC</span>
+      </div>
+      <span class="mono text-[10px] font-bold px-1.5 py-0.5 bg-stone bd-rule text-muted hidden sm:inline-block">SUBANG</span>
+    </div>
 
-  <!-- HEADER MOBILE -->
-  <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-40 backdrop-blur-xl px-3" style="padding-top:env(safe-area-inset-top)">
-    <div class="flex items-center gap-2.5 h-14">
-      <button onclick="toggleMenu(true)" aria-label="Menu" class="w-10 h-10 shrink-0 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 flex items-center justify-center active:scale-95 transition"><i class="fa-solid fa-bars"></i></button>
-      <div class="min-w-0 flex-1">
-        <h1 class="text-sm font-extrabold text-white tracking-wide truncate">NMS RnB Network</h1>
-        <p class="text-[10px] text-emerald-400 font-mono flex items-center gap-1.5 truncate"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-glow-green shrink-0"></span>SNMP Trap UDP:162 Active</p>
-      </div>
-      <div class="text-right shrink-0">
-        <div id="digital-clock" class="text-[11px] font-bold font-mono text-cyan-400">00:00:00 WIB</div>
-        <div id="digital-date" class="text-[9px] text-slate-400">Loading...</div>
-      </div>
+    <!-- Center: Segmented View Switcher (Desktop) -->
+    <nav class="desktop-only h-[34px] bd-frame rounded-[2px] overflow-hidden flex items-center bg-surface" aria-label="Primary Views">
+      <button type="button" class="nav-tab active" data-view="workbench" onclick="switchView('workbench')">1·WORKBENCH</button>
+      <button type="button" class="nav-tab" data-view="spectrum" onclick="switchView('spectrum')">2·SPECTRUM</button>
+      <button type="button" class="nav-tab" data-view="traplog" onclick="switchView('traplog')">
+        3·TRAP LOG <span id="nav-trap-count" class="ml-1.5 px-1 bg-stone text-ink text-[9px] rounded-[1px]">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="aktivasi" onclick="switchView('aktivasi')">4·AKTIVASI</button>
+    </nav>
+
+    <!-- Right: Mode Toggle, Search Trigger, Scan PON -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" id="btn-mode-toggle" onclick="openConfigModal()" class="hw-btn hw-btn-flat !py-1.5 !px-2.5 text-[10px]" title="Konfigurasi API & Socket.io">
+        <span id="mode-dot" class="w-2 h-2 rounded-full bg-amberOp inline-block"></span>
+        <span id="mode-label">DEMO</span>
+      </button>
+      <button type="button" onclick="openCmdPalette()" class="hw-btn hw-btn-flat !py-1.5 !px-2.5 text-[10px]" title="Quick Command Palette (/)">
+        <span>CARI</span>
+        <kbd class="hidden sm:inline-block px-1 py-0.2 bg-stone bd-rule text-[9px] text-muted">/</kbd>
+      </button>
+      <button type="button" onclick="openScanPonModal()" class="hw-btn hw-btn-ink !py-1.5 !px-2.5 text-[10px] hidden sm:inline-flex">
+        <span>SCAN PON</span>
+      </button>
     </div>
   </header>
 
-  <!-- MENU SAMPING (DRAWER) -->
-  <div id="drawer-backdrop" onclick="toggleMenu(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden"></div>
-  <aside id="drawer" class="fixed top-0 left-0 bottom-0 w-[86%] max-w-[340px] z-[60] bg-slate-950 border-r border-slate-800 -translate-x-full transition-transform duration-200 overflow-y-auto" style="padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)">
-    <div class="flex items-center gap-3 px-4 h-14 border-b border-slate-800">
-      <div class="p-2 bg-cyan-500/10 border border-cyan-500/30 rounded-xl text-cyan-400"><i class="fa-solid fa-tower-observation"></i></div>
-      <div class="flex-1 min-w-0">
-        <div class="text-sm font-extrabold text-white truncate">NMS RnB Network</div>
-        <div class="text-[10px] text-cyan-400 font-mono">Created; Iyann</div>
-      </div>
-      <button onclick="toggleMenu(false)" aria-label="Tutup" class="w-9 h-9 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <!-- ===================================================================== -->
+  <!-- 2. INLINE OPTICAL HEALTH SPECTRUM STRIP (Replaces KPI Cards)          -->
+  <!-- ===================================================================== -->
+  <section class="bg-surface bd-b-frame px-3 md:px-4 py-2 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+    <!-- Left inline counters -->
+    <div class="flex items-center flex-wrap gap-x-2.5 gap-y-1 mono text-[11px] shrink-0">
+      <button type="button" onclick="setSpectrumFilter('ALL')" id="spec-btn-ALL" class="font-bold underline decoration-2 underline-offset-4 cursor-pointer">
+        ALL <span id="cnt-all">0</span>
+      </button>
+      <span class="text-rule">·</span>
+      <button type="button" onclick="setSpectrumFilter('OPTIMAL')" id="spec-btn-OPTIMAL" class="text-emeraldOp font-semibold hover:underline cursor-pointer">
+        OPT <span id="cnt-opt">0</span>
+      </button>
+      <span class="text-rule">·</span>
+      <button type="button" onclick="setSpectrumFilter('WARNING')" id="spec-btn-WARNING" class="text-amberOp font-semibold hover:underline cursor-pointer">
+        WRN <span id="cnt-wrn">0</span>
+      </button>
+      <span class="text-rule">·</span>
+      <button type="button" onclick="setSpectrumFilter('CRITICAL')" id="spec-btn-CRITICAL" class="text-crimsonOp font-semibold hover:underline cursor-pointer">
+        CRT <span id="cnt-crt">0</span>
+      </button>
+      <span class="text-rule">·</span>
+      <button type="button" onclick="setSpectrumFilter('LOS')" id="spec-btn-LOS" class="text-ink font-semibold hover:underline cursor-pointer">
+        LOS <span id="cnt-los">0</span>
+      </button>
     </div>
 
-    <div class="p-4 space-y-5">
-      <section>
-        <div class="text-[11px] font-bold text-slate-500 mb-2">Ringkasan Jaringan</div>
-        <div class="grid grid-cols-2 gap-2">
-          <!-- CARD 1 -->
-          <div class="rounded-xl border border-blue-500/30 bg-blue-500/5 p-3">
-            <div class="text-[10px] font-bold text-slate-400">Total Pelanggan</div>
-            <div class="mt-1 flex items-baseline gap-1.5"><span id="metric-total" class="text-xl font-extrabold font-mono text-blue-400">0</span></div>
-            <div class="mt-1 text-[10px] text-slate-500 leading-tight">User PPPoE • MikroTik Sync</div>
+    <!-- Center proportional clickable bar -->
+    <div class="flex-1 h-[14px] bd-frame flex overflow-hidden bg-stone cursor-pointer" title="Klik segmen untuk filter pelanggan">
+      <div id="seg-opt" onclick="setSpectrumFilter('OPTIMAL')" class="h-full bg-emeraldOp transition-all duration-300" style="width: 0%" title="Optimal (≥ -23.0 dBm)"></div>
+      <div id="seg-wrn" onclick="setSpectrumFilter('WARNING')" class="h-full bg-amberOp transition-all duration-300" style="width: 0%" title="Warning (-23.1 s/d -26.9 dBm)"></div>
+      <div id="seg-crt" onclick="setSpectrumFilter('CRITICAL')" class="h-full bg-crimsonOp transition-all duration-300" style="width: 0%" title="Critical (≤ -27.0 dBm)"></div>
+      <div id="seg-los" onclick="setSpectrumFilter('LOS')" class="h-full hatch-los transition-all duration-300" style="width: 0%" title="LOS / Offline"></div>
+    </div>
+
+    <!-- Right avg readout -->
+    <div class="flex items-center justify-between md:justify-end gap-3 mono text-[11px] shrink-0">
+      <span class="text-muted">AVG RX <strong id="avg-rx-val" class="text-ink">-- dBm</strong></span>
+      <span id="live-clock" class="text-muted hidden lg:inline">--:--:-- WIB</span>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE CONTAINER                                              -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 flex flex-col min-h-0">
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- VIEW 1: WORKBENCH (Asymmetric 2-Pane Split 36% / 64%)               -->
+    <!-- ------------------------------------------------------------------- -->
+    <div id="view-workbench" class="flex-1 flex flex-col md:flex-row min-h-0">
+
+      <!-- LEFT PANE: Ultra-Dense Signal Rail -->
+      <aside id="workbench-rail" class="w-full md:w-[36%] md:max-w-[460px] md:min-w-[320px] md:bd-r-frame flex flex-col bg-paper">
+        <!-- Compact Inline Filter Strip -->
+        <div class="p-2.5 bg-stone bd-b-frame space-y-2">
+          <input
+            type="text"
+            id="rail-search"
+            class="field-input"
+            placeholder="Filter nama / PPPoE / IP / MAC / ODP..."
+            oninput="renderRail()"
+          />
+          <div class="flex items-center gap-2">
+            <select id="rail-olt-filter" onchange="renderRail()" class="field-input !py-1.5 !text-[11px] flex-1">
+              <option value="ALL">Semua OLT</option>
+              <option value="Hioso HA7304 Sukamelang">Hioso HA7304 Sukamelang</option>
+              <option value="Hioso HA7304 Panglejar">Hioso HA7304 Panglejar</option>
+              <option value="HSAirpo Cibarola">HSAirpo Cibarola</option>
+              <option value="HSAirpo Flamboyan">HSAirpo Flamboyan</option>
+            </select>
+            <button type="button" id="rail-sort-btn" onclick="cycleSort()" class="hw-btn hw-btn-flat !py-1.5 !px-2 text-[10px] shrink-0" title="Ubah urutan">
+              URUT: <span id="rail-sort-label">TERBURUK</span>
+            </button>
           </div>
-          <!-- CARD 2 -->
-          <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3">
-            <div class="text-[10px] font-bold text-slate-400">Online Normal</div>
-            <div class="mt-1 flex items-baseline gap-1.5"><span id="metric-online" class="text-xl font-extrabold font-mono text-emerald-400">0</span><span id="metric-online-pct" class="text-[11px] text-emerald-500">0%</span></div>
-            <div class="mt-1 text-[10px] text-slate-500 leading-tight">Tautan Optik Stabil</div>
-          </div>
-          <!-- CARD 3 (LEBAR PENUH) -->
-          <div class="col-span-2 rounded-xl border border-rose-500/30 bg-rose-500/5 p-3">
-            <div class="text-[10px] font-bold text-slate-400">🚨 Offline / Lose Koneksi</div>
-            <div class="mt-1 flex items-baseline gap-1.5"><span id="metric-los" class="text-xl font-extrabold font-mono text-rose-400">0</span></div>
-            <div class="mt-1 text-[10px] text-slate-500 leading-tight">LOS / ODP Bermasalah / Adaptor Router Dicabut</div>
+          <div class="flex items-center justify-between mono text-[10px] text-muted">
+            <span id="rail-count-label">Menampilkan 0 pelanggan</span>
+            <button type="button" id="rail-reset-btn" onclick="resetFilters()" class="hidden text-signalOrange font-bold hover:underline cursor-pointer">RESET FILTER</button>
           </div>
         </div>
-      </section>
 
-      <section class="space-y-1.5">
-        <div class="text-[11px] font-bold text-slate-500 mb-2">Menu</div>
-        <button id="tab-btn-list" onclick="switchTab('list')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-sm font-bold text-left"><i class="fa-solid fa-users w-5 text-center"></i><span class="flex-1">Daftar Pelanggan</span></button>
-        <button id="tab-btn-topology" onclick="switchTab('topology')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-sm font-bold text-left"><i class="fa-solid fa-sitemap w-5 text-center"></i><span class="flex-1">Topologi PON Port</span></button>
-        <button id="tab-btn-console" onclick="switchTab('console')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-sm font-bold text-left"><i class="fa-solid fa-terminal w-5 text-center"></i><span class="flex-1">Live Trap Feed</span><span id="badge-trap-count" class="px-2 py-0.5 text-[10px] bg-slate-800 text-slate-300 rounded-full font-mono">0</span></button>
-      </section>
+        <!-- Scrollable Customer Signal Rail -->
+        <div id="signal-rail-list" class="flex-1 overflow-y-auto md:max-h-[calc(100vh-230px)]"></div>
+      </aside>
 
-      <section class="space-y-1.5">
-        <div class="text-[11px] font-bold text-slate-500 mb-2">Aksi</div>
-        <button disabled class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-sm font-bold text-left bg-slate-800/40 border-slate-700/50 text-slate-500 cursor-not-allowed opacity-60"><i class="fa-solid fa-rotate w-5 text-center"></i>Auto-Sync MikroTik (Locked)</button>
-        <button onclick="toggleMenu(false);openModal('telegram-modal')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-sm font-bold text-left bg-sky-500/10 border-sky-500/30 text-sky-400"><i class="fa-brands fa-telegram w-5 text-center"></i>Telegram Bot</button>
-        <button onclick="toggleMenu(false);openModal('health-modal')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-sm font-bold text-left bg-purple-500/10 border-purple-500/30 text-purple-400"><i class="fa-solid fa-heart-pulse w-5 text-center"></i>System Health</button>
-      </section>
+      <!-- RIGHT PANE: Live Optical Diagnostic Inspector -->
+      <section id="workbench-inspector" class="flex-1 bg-paper p-3 md:p-5 overflow-y-auto md:max-h-[calc(100vh-128px)] hidden md:block">
+        <!-- Mobile back button -->
+        <button type="button" onclick="mobileBackToRail()" class="mobile-only hw-btn hw-btn-flat mb-3 w-full justify-start">
+          ← KEMBALI KE DAFTAR PELANGGAN
+        </button>
 
-      <p class="text-[10px] text-slate-500 font-mono leading-relaxed"><i class="fa-solid fa-server"></i> Cluster: Panglejar • Perum • Cibarola • Sukamelang • Jabong</p>
-    </div>
-  </aside>
-
-  <!-- KONTEN UTAMA -->
-  <main class="flex-1 w-full max-w-3xl mx-auto px-3 pt-3 pb-6 space-y-3">
-
-    <!-- VIEW 1: DAFTAR PELANGGAN -->
-    <div id="view-list" class="space-y-3">
-      <div class="flex gap-2">
-        <div class="relative flex-1 min-w-0">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-          <input type="search" id="search-input" oninput="renderTable()" placeholder="Cari nama / MAC / IP" class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-8 pr-3 h-11 text-slate-200 focus:outline-none focus:border-cyan-400 transition">
+        <div id="inspector-content" class="space-y-4 max-w-4xl">
+          <!-- Populated dynamically by renderInspector() -->
         </div>
-        <select id="node-filter-select" onchange="renderTable()" class="w-[38%] shrink-0 bg-slate-900 border border-slate-800 rounded-xl px-2 h-11 text-cyan-400 focus:outline-none focus:border-cyan-400">
-          <option value="ALL">Semua Node</option>
-          <option value="Panglejar">Panglejar</option>
-          <option value="Perum">Perum</option>
-          <option value="Cibarola">Cibarola</option>
-          <option value="Sukamelang">Sukamelang</option>
-          <option value="Jabong">Jabong</option>
-        </select>
-      </div>
+      </section>
+    </div>
 
-      <div class="flex gap-2 overflow-x-auto no-sb -mx-3 px-3">
-        <button onclick="setFilter('ALL')" id="flt-all" class="chip">Semua <span id="cnt-all">0</span></button>
-        <button onclick="setFilter('ONLINE')" id="flt-online" class="chip">Online <span id="cnt-online">0</span></button>
-        <button onclick="setFilter('LOS')" id="flt-los" class="chip">Offline/LOS <span id="cnt-los">0</span></button>
-        <button onclick="resetPonFilter()" id="flt-pon-reset" class="chip hidden !bg-rose-500/15 !text-rose-400 !border-rose-500/40"><i class="fa-solid fa-filter-circle-xmark mr-1"></i>Reset PON</button>
-      </div>
-
-      <div class="flex items-center justify-between px-1 text-[11px] text-slate-500 font-mono">
-        <span id="label-pon-filter">Live Sync Active</span>
-        <span id="list-count">0 pelanggan</span>
-      </div>
-
-      <div class="glass-card rounded-2xl overflow-hidden">
-        <div class="flex items-center justify-between px-3.5 py-2 border-b border-slate-800 text-[10px] text-slate-500 font-bold">
-          <span>Pelanggan • Server Node</span><span>Info & Aksi</span>
+    <!-- ------------------------------------------------------------------- -->
+    <!-- VIEW 2: SPECTRUM (Histogram + OLT & PON Port Matrix)                -->
+    <!-- ------------------------------------------------------------------- -->
+    <div id="view-spectrum" class="hidden flex-1 p-3 md:p-5 space-y-5 max-w-[1440px] w-full mx-auto">
+      <!-- Histogram Card -->
+      <div class="bg-surface bd-frame">
+        <div class="px-4 py-2.5 bg-stone bd-b-frame flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold tracking-tight uppercase">Distribusi Redaman Optik Jaringan</h2>
+            <p class="mono text-[10px] text-muted">Klik batang histogram untuk memfilter pelanggan di Workbench</p>
+          </div>
+          <div class="flex items-center gap-3 mono text-[10px]">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 bg-emeraldOp inline-block"></i> Optimal</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 bg-amberOp inline-block"></i> Warning</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 bg-crimsonOp inline-block"></i> Critical</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 hatch-los inline-block"></i> LOS</span>
+          </div>
         </div>
-        <div id="customer-list" class="divide-y divide-slate-800/60"></div>
-        <button id="btn-more" onclick="showMore()" class="hidden w-full py-3.5 text-xs font-bold text-cyan-400 border-t border-slate-800 active:bg-slate-800/60">Muat lebih banyak</button>
+        <div id="spectrum-histogram" class="p-4 overflow-x-auto"></div>
+      </div>
+
+      <!-- OLT & PON Port Matrix -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold uppercase tracking-tight">OLT &amp; PON Port Matrix</h2>
+          <span class="mono text-[10px] text-muted">4 OLT Aktif · Klik SCAN PON untuk query langsung ke perangkat</span>
+        </div>
+        <div id="pon-matrix-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
       </div>
     </div>
 
-    <!-- VIEW 2: TOPOLOGI PON PORT -->
-    <div id="view-topology" class="hidden space-y-3">
-      <div id="topology-grid-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    <!-- ------------------------------------------------------------------- -->
+    <!-- VIEW 3: TRAP LOG (High-Contrast Precision Syslog Console)           -->
+    <!-- ------------------------------------------------------------------- -->
+    <div id="view-traplog" class="hidden flex-1 p-3 md:p-5 space-y-3 max-w-[1440px] w-full mx-auto">
+      <div class="bg-surface bd-frame">
+        <!-- Toolbar -->
+        <div class="px-3 md:px-4 py-2.5 bg-stone bd-b-frame flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center flex-wrap gap-1.5" id="trap-filter-chips">
+            <button type="button" data-trap="ALL" onclick="setTrapFilter('ALL')" class="hw-btn hw-btn-ink hw-btn-flat !py-1 !px-2 text-[10px]">SEMUA</button>
+            <button type="button" data-trap="LOS" onclick="setTrapFilter('LOS')" class="hw-btn hw-btn-flat !py-1 !px-2 text-[10px]">LOS</button>
+            <button type="button" data-trap="DYING GASP" onclick="setTrapFilter('DYING GASP')" class="hw-btn hw-btn-flat !py-1 !px-2 text-[10px]">DYING GASP</button>
+            <button type="button" data-trap="HIGH RX" onclick="setTrapFilter('HIGH RX')" class="hw-btn hw-btn-flat !py-1 !px-2 text-[10px]">HIGH RX</button>
+            <button type="button" data-trap="RECOVERY" onclick="setTrapFilter('RECOVERY')" class="hw-btn hw-btn-flat !py-1 !px-2 text-[10px]">RECOVERY</button>
+            <button type="button" data-trap="QUEUE" onclick="setTrapFilter('QUEUE')" class="hw-btn hw-btn-flat !py-1 !px-2 text-[10px]">QUEUE</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-auto-trap" onclick="toggleAutoTrap()" class="hw-btn hw-btn-flat !py-1 !px-2.5 text-[10px]">
+              <span id="auto-trap-dot" class="w-2 h-2 rounded-full bg-emeraldOp pulse-dot inline-block"></span>
+              <span id="auto-trap-label">AUTO SIM: ON</span>
+            </button>
+            <button type="button" onclick="exportTrapCsv()" class="hw-btn hw-btn-flat !py-1 !px-2.5 text-[10px]">EXPORT .CSV</button>
+            <button type="button" onclick="clearTrapLogs()" class="hw-btn hw-btn-flat !py-1 !px-2.5 text-[10px]">CLEAR</button>
+          </div>
+        </div>
+
+        <!-- Console header line -->
+        <div class="px-4 py-1.5 bg-paper bd-b-rule mono text-[10px] text-muted flex items-center justify-between">
+          <span>SNMP TRAP LISTENER · UDP:162 · Klik username untuk buka di Workbench</span>
+          <span id="trap-log-count">0 event</span>
+        </div>
+
+        <!-- Log Lines -->
+        <div id="trap-log-list" class="max-h-[calc(100vh-270px)] overflow-y-auto divide-y divide-rule mono text-[11px]"></div>
+      </div>
     </div>
 
-    <!-- VIEW 3: LIVE SNMP TRAP STREAM -->
-    <div id="view-console" class="hidden space-y-4">
-      <div class="glass-card rounded-2xl p-3 font-mono text-xs">
-        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5 mb-3">
-          <div class="flex items-center gap-3">
-            <div class="flex gap-1.5">
-              <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
-              <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
-              <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+    <!-- ------------------------------------------------------------------- -->
+    <!-- VIEW 4: AKTIVASI (Ticket-Style Provisioning Form)                   -->
+    <!-- ------------------------------------------------------------------- -->
+    <div id="view-aktivasi" class="hidden flex-1 p-3 md:p-5 max-w-[1440px] w-full mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left Column: Numbered Steps Form -->
+        <form id="aktivasi-form" onsubmit="submitAktivasi(event)" class="lg:col-span-7 bg-surface bd-frame divide-y divide-frame">
+          <div class="px-4 py-3 bg-stone flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-tight">Formulir Aktivasi / Buka Isolir</h2>
+              <p class="mono text-[10px] text-muted">Endpoint: POST /api/aktivasi</p>
             </div>
-            <span class="text-slate-400 font-bold tracking-wider text-[11px] uppercase">snmptrapd.log • Live Feed</span>
+            <span class="mono text-[10px] font-bold px-2 py-0.5 bg-ink text-white">TICKET #RNB</span>
           </div>
-          <button onclick="clearConsoleLog()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-bold transition flex items-center gap-1.5">
-            <i class="fa-solid fa-trash-can"></i> Bersihkan Log
-          </button>
-        </div>
 
-        <div id="console-stream" class="h-[62vh] overflow-y-auto space-y-2 pr-1">
-          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-slate-500 text-[11px]">
-            [SYSTEM] Listener SNMP Trap UDP Port 162 aktif. Standby mendengarkan OLT HSAirpo & Hioso...
+          <!-- Step 01 -->
+          <div class="p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="mono text-[11px] font-bold px-1.5 py-0.5 bg-signalOrange text-white">01</span>
+              <span class="text-xs font-bold uppercase tracking-wider">Identitas Pelanggan</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block mono text-[10px] text-muted uppercase mb-1">Nama Lengkap *</label>
+                <input type="text" id="act-nama" required class="field-input" placeholder="cth. Ahmad Suryadi" oninput="updatePayloadPreview()" />
+              </div>
+              <div>
+                <label class="block mono text-[10px] text-muted uppercase mb-1">No. Telepon / WA</label>
+                <input type="text" id="act-wa" class="field-input" placeholder="0812xxxxxxxx" oninput="updatePayloadPreview()" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block mono text-[10px] text-muted uppercase mb-1">Area / ODP Splitter</label>
+                <input type="text" id="act-odp" class="field-input" placeholder="cth. ODP-SKM-04/1:8" oninput="updatePayloadPreview()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 02 -->
+          <div class="p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="mono text-[11px] font-bold px-1.5 py-0.5 bg-signalOrange text-white">02</span>
+              <span class="text-xs font-bold uppercase tracking-wider">Lokasi OLT &amp; Port PON</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block mono text-[10px] text-muted uppercase mb-1">Perangkat OLT *</label>
+                <select id="act-olt" required class="field-input" onchange="updatePayloadPreview()">
+                  <option value="Hioso HA7304 Sukamelang">Hioso HA7304 Sukamelang</option>
+                  <option value="Hioso HA7304 Panglejar">Hioso HA7304 Panglejar</option>
+                  <option value="HSAirpo Cibarola">HSAirpo Cibarola</option>
+                  <option value="HSAirpo Flamboyan">HSAirpo Flamboyan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block mono text-[10px] text-muted uppercase mb-1">Port PON *</label>
+                <select id="act-pon" required class="field-input" onchange="updatePayloadPreview()">
+                  <option value="PON 1/1">PON 1/1</option>
+                  <option value="PON 1/2">PON 1/2</option>
+                  <option value="PON 1/3">PON 1/3</option>
+                  <option value="PON 1/4">PON 1/4</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 03 -->
+          <div class="p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="mono text-[11px] font-bold px-1.5 py-0.5 bg-signalOrange text-white">03</span>
+              <span class="text-xs font-bold uppercase tracking-wider">Perangkat ONT &amp; PPPoE</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block mono text-[10px] text-muted uppercase mb-1">Username PPPoE *</label>
+                <input type="text" id="act-pppoe" required class="field-input" placeholder="cth. skm_ahmad" oninput="updatePayloadPreview()" />
+              </div>
+              <div>
+                <label class="block mono text-[10px] text-muted uppercase mb-1">Serial Number / MAC ONT</label>
+                <input type="text" id="act-sn" class="field-input" placeholder="ZTEGC1A2B3C4" oninput="updatePayloadPreview()" />
+              </div>
+              <div>
+                <label class="block mono text-[10px] text-muted uppercase mb-1">Model ONT</label>
+                <select id="act-model" class="field-input" onchange="updatePayloadPreview()">
+                  <option value="ZTE F609 V3">ZTE F609 V3</option>
+                  <option value="Huawei HG8245A">Huawei HG8245A</option>
+                  <option value="Huawei HG8245H5">Huawei HG8245H5</option>
+                  <option value="Fiberhome HG6145D2">Fiberhome HG6145D2</option>
+                </select>
+              </div>
+              <div>
+                <label class="block mono text-[10px] text-muted uppercase mb-1">Paket / Aksi</label>
+                <select id="act-action" class="field-input" onchange="updatePayloadPreview()">
+                  <option value="AKTIVASI_BARU">Aktivasi Baru (10 Mbps)</option>
+                  <option value="AKTIVASI_20M">Aktivasi Baru (20 Mbps)</option>
+                  <option value="BUKA_ISOLIR">Buka Isolir PPPoE</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 bg-stone flex flex-wrap items-center justify-between gap-2">
+            <button type="reset" onclick="setTimeout(updatePayloadPreview, 10)" class="hw-btn hw-btn-flat">RESET FORM</button>
+            <button type="submit" id="btn-submit-aktivasi" class="hw-btn hw-btn-orange">KIRIM AKTIVASI →</button>
+          </div>
+        </form>
+
+        <!-- Right Column: Live JSON Payload Preview & History -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-surface bd-frame">
+            <div class="px-4 py-2.5 bg-stone bd-b-frame flex items-center justify-between">
+              <span class="mono text-[11px] font-bold uppercase">Live JSON Payload</span>
+              <button type="button" onclick="copyJsonPayload()" class="hw-btn hw-btn-flat !py-0.5 !px-2 text-[9px]">COPY JSON</button>
+            </div>
+            <pre id="aktivasi-json-preview" class="p-4 mono text-[11px] leading-relaxed overflow-x-auto bg-paper text-ink"></pre>
+          </div>
+
+          <div class="bg-surface bd-frame">
+            <div class="px-4 py-2.5 bg-stone bd-b-frame mono text-[11px] font-bold uppercase">
+              Riwayat Submit Sesi Ini
+            </div>
+            <div id="aktivasi-history" class="divide-y divide-rule mono text-[11px] max-h-[260px] overflow-y-auto">
+              <div class="p-4 text-muted text-center">Belum ada pengajuan aktivasi pada sesi ini.</div>
+            </div>
           </div>
         </div>
       </div>
@@ -242,895 +601,1404 @@
 
   </main>
 
-  <!-- MODAL 1: ONU FULL TELEMETRY DIAGNOSTICS -->
-  <div id="diag-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
-    <div class="glass-card rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl relative border-slate-700">
-      <button onclick="closeModal('diag-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
-
-      <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
-        <div class="p-3 bg-cyan-500/10 text-cyan-400 rounded-xl">
-          <i class="fa-solid fa-microchip text-2xl"></i>
+  <!-- ===================================================================== -->
+  <!-- 7. PERSISTENT COLLAPSIBLE BOTTOM UTILITY BAR (Desktop)                -->
+  <!-- ===================================================================== -->
+  <div class="desktop-only sticky bottom-0 z-30 bg-ink text-[#F2EFE9] bd-t-frame">
+    <!-- Expanded Drawer -->
+    <div id="bottom-drawer" class="overflow-hidden bg-[#1D1C19] bd-b-frame" style="height: 0px;">
+      <div class="p-3 grid grid-cols-1 md:grid-cols-2 gap-4 mono text-[11px] max-h-[220px] overflow-y-auto">
+        <div>
+          <div class="text-[#A8A398] uppercase text-[10px] font-bold mb-1.5">8 SNMP Trap Terbaru (UDP:162)</div>
+          <div id="drawer-traps" class="space-y-1"></div>
         </div>
         <div>
-          <h3 id="diag-name" class="text-lg font-bold text-white">Detail Diagnostik Pelanggan</h3>
-          <p id="diag-server" class="text-xs font-mono text-cyan-400">Server Node: -</p>
+          <div class="text-[#A8A398] uppercase text-[10px] font-bold mb-1.5">Antrian Job Aktif (Cek Redaman / Scan PON)</div>
+          <div id="drawer-queues" class="space-y-1"></div>
         </div>
       </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs font-mono">
-        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-          <span class="text-slate-500 block text-[10px]">MAC ADDRESS</span>
-          <span id="diag-mac" class="font-bold text-slate-200 break-all">00:00:00:00:00:00</span>
-        </div>
-        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-          <span class="text-slate-500 block text-[10px]">IP ADDRESS</span>
-          <span id="diag-ip" class="font-bold text-slate-200">192.168.0.1</span>
-        </div>
-        
-        <!-- ========================================== -->
-        <!-- KOTAK ANIMASI DAYA OPTIK RX                -->
-        <!-- ========================================== -->
-        <div id="box-rx" class="bg-slate-950 p-3 rounded-xl border border-slate-800 transition-all duration-300">
-          <span class="text-slate-500 block text-[10px]">DAYA OPTIK RX</span>
-          <span id="diag-rx" class="font-bold text-purple-300 mt-1 block">-19.50 dBm</span>
-        </div>
-        
-        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-          <span class="text-slate-500 block text-[10px]">STATUS TAUTAN</span>
-          <span id="diag-status" class="font-bold text-emerald-400">ONLINE</span>
-        </div>
+    </div>
+    <!-- 36px Ticker Strip -->
+    <div onclick="toggleBottomDrawer()" class="h-[36px] px-4 flex items-center justify-between gap-4 cursor-pointer select-none mono text-[11px]">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-signalOrange pulse-dot shrink-0"></span>
+        <span class="text-[#A8A398] shrink-0">UDP:162</span>
+        <span id="ticker-latest" class="truncate text-white">Standby mendengarkan trap OLT Subang...</span>
       </div>
-
-      <div id="diag-trap-box" class="p-3.5 rounded-xl border bg-slate-950 text-xs space-y-1 font-mono">
-        <!-- Dynamic content -->
-      </div>
-
-      <div class="flex items-center justify-between pt-2 border-t border-slate-800 gap-2">
-        <div class="flex items-center gap-2 flex-wrap">
-          
-          <!-- Button Cek Redaman -->
-          <button id="btn-cek-redaman" onclick="eksekusiCekRedaman()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 hidden">
-            <i class="fa-solid fa-satellite-dish"></i> Cek Redaman
-          </button>
-
-          <!-- Button Buka Isolir -->
-          <button id="btn-buka-isolir" onclick="eksekusiBukaIsolir()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-            <i class="fa-solid fa-lock-open"></i> Buka Isolir
-          </button>
-
-          <!-- Button Reboot ONT -->
-          <button id="btn-reboot-ont" onclick="eksekusiRebootOnt()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-            <i class="fa-solid fa-power-off"></i> Reboot ONT
-          </button>
-          
-          <!-- BUTTON REMOTE PELANGGAN -->
-          <button id="btn-remote" onclick="eksekusiRemote()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-            <i class="fa-solid fa-globe"></i> Remote
-          </button>
-        </div>
-
-        <button onclick="closeModal('diag-modal')" class="px-4 py-2 bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-xl font-bold text-xs transition">Tutup</button>
+      <div class="flex items-center gap-3 shrink-0">
+        <span id="ticker-queue" class="text-emeraldTint text-[10px] hidden sm:inline">QUEUE: 0 AKTIF</span>
+        <span id="drawer-caret" class="text-[#A8A398] text-[10px]">▲ DETAIL</span>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: SYSTEM HEALTH DIAGNOSTICS -->
-  <div id="health-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
-    <div class="glass-card rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl relative border-slate-700">
-      <button onclick="closeModal('health-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
+  <!-- MOBILE FIXED BOTTOM 4-TAB BAR -->
+  <nav class="mobile-only fixed bottom-0 left-0 right-0 z-40 h-[56px] bg-surface bd-t-frame grid grid-cols-4">
+    <button type="button" onclick="switchView('workbench')" data-mview="workbench" class="mobile-tab flex flex-col items-center justify-center gap-0.5 mono text-[10px] font-bold bg-ink text-white">
+      <span>WORKBENCH</span>
+    </button>
+    <button type="button" onclick="switchView('spectrum')" data-mview="spectrum" class="mobile-tab flex flex-col items-center justify-center gap-0.5 mono text-[10px] font-bold text-muted bd-l-frame">
+      <span>SPECTRUM</span>
+    </button>
+    <button type="button" onclick="switchView('traplog')" data-mview="traplog" class="mobile-tab flex flex-col items-center justify-center gap-0.5 mono text-[10px] font-bold text-muted bd-l-frame">
+      <span>TRAP LOG</span>
+    </button>
+    <button type="button" onclick="switchView('aktivasi')" data-mview="aktivasi" class="mobile-tab flex flex-col items-center justify-center gap-0.5 mono text-[10px] font-bold text-muted bd-l-frame">
+      <span>AKTIVASI</span>
+    </button>
+  </nav>
 
-      <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
-        <div class="p-3 bg-purple-500/10 text-purple-400 rounded-xl">
-          <i class="fa-solid fa-heart-pulse text-2xl"></i>
+  <!-- ===================================================================== -->
+  <!-- MODALS: API CONFIG, QUICK COMMAND PALETTE, SCAN PON                   -->
+  <!-- ===================================================================== -->
+
+  <!-- API / Mode Config Modal -->
+  <div id="config-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#141412]/50" onclick="if(event.target===this) closeConfigModal()">
+    <div class="bg-surface bd-frame w-full max-w-md shadow-[4px_4px_0_#141412]">
+      <div class="px-4 py-3 bg-stone bd-b-frame flex items-center justify-between">
+        <span class="mono text-xs font-bold uppercase">Konfigurasi Koneksi API &amp; Socket</span>
+        <button type="button" onclick="closeConfigModal()" class="mono text-xs font-bold hover:text-signalOrange">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block mono text-[10px] text-muted uppercase mb-1">Mode Operasi</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="cfg-mode-demo" onclick="setCfgMode('demo')" class="hw-btn hw-btn-ink">DEMO (Lokal)</button>
+            <button type="button" id="cfg-mode-live" onclick="setCfgMode('live')" class="hw-btn hw-btn-flat">LIVE (Backend)</button>
+          </div>
         </div>
         <div>
-          <h3 class="text-base font-bold text-white">Status Kesehatan NMS Server</h3>
-          <p class="text-xs text-slate-400">Node.js Engine & Port Listener</p>
+          <label class="block mono text-[10px] text-muted uppercase mb-1">API Base URL</label>
+          <input type="text" id="cfg-api-base" class="field-input" placeholder="http://localhost:8080 (kosong = origin)" />
         </div>
-      </div>
-
-      <div class="space-y-3 text-xs font-mono">
-        <div class="flex items-center justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800">
-          <span class="text-slate-400">SNMP Trap UDP Port 162:</span>
-          <span class="text-emerald-400 font-bold">LISTENING (ACTIVE)</span>
+        <div>
+          <label class="block mono text-[10px] text-muted uppercase mb-1">Socket.io URL (Opsional)</label>
+          <input type="text" id="cfg-socket-url" class="field-input" placeholder="http://localhost:8080" />
         </div>
-        <div class="flex items-center justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800">
-          <span class="text-slate-400">Web Engine HTTP Port 8080:</span>
-          <span class="text-emerald-400 font-bold">ONLINE</span>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeConfigModal()" class="hw-btn hw-btn-flat">BATAL</button>
+          <button type="button" onclick="saveConfig()" class="hw-btn hw-btn-orange">SIMPAN &amp; TERAPKAN</button>
         </div>
-        <div class="flex items-center justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800">
-          <span class="text-slate-400">Koneksi Socket.io Realtime:</span>
-          <span class="text-cyan-400 font-bold">CONNECTED</span>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-end pt-2 border-t border-slate-800">
-        <button onclick="closeModal('health-modal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold">Tutup</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: TELEGRAM BOT SETTINGS -->
-  <div id="telegram-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
-    <div class="glass-card rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl relative border-slate-700">
-      <button onclick="closeModal('telegram-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
-
-      <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
-        <div class="p-3 bg-sky-500/10 text-sky-400 rounded-xl">
-          <i class="fa-brands fa-telegram text-2xl"></i>
-        </div>
-        <div>
-          <h3 class="text-base font-bold text-white">Notifikasi Telegram Bot</h3>
-          <p class="text-xs text-slate-400">Kirim alert Dying Gasp & LOS ke HP Admin</p>
-        </div>
+  <!-- Quick Command Palette Overlay (/ or Cmd+K) -->
+  <div id="cmd-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-[12vh] p-4 bg-[#141412]/50" onclick="if(event.target===this) closeCmdPalette()">
+    <div class="bg-surface bd-frame w-full max-w-lg shadow-[5px_5px_0_#141412]">
+      <div class="p-2.5 bg-stone bd-b-frame flex items-center gap-2">
+        <span class="mono text-[10px] font-bold px-1.5 py-0.5 bg-ink text-white">CMD</span>
+        <input type="text" id="cmd-input" class="field-input flex-1" placeholder="Ketik nama pelanggan, PPPoE, IP, atau perintah..." oninput="renderCmdResults()" />
+        <button type="button" onclick="closeCmdPalette()" class="mono text-[10px] text-muted px-1">ESC</button>
       </div>
+      <div id="cmd-results" class="max-h-[320px] overflow-y-auto divide-y divide-rule"></div>
+    </div>
+  </div>
 
-      <div class="space-y-3 text-xs font-mono">
-        <div>
-          <label class="block text-slate-300 font-bold mb-1">Bot Token Telegram</label>
-          <input type="text" id="tg-token" placeholder="7123456789:AAFx_TokenKey" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-sky-500">
-        </div>
-        <div>
-          <label class="block text-slate-300 font-bold mb-1">Chat ID Group NOC</label>
-          <input type="text" id="tg-chatid" placeholder="-100123456789" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-sky-500">
-        </div>
+  <!-- Scan PON Modal -->
+  <div id="scan-pon-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#141412]/50" onclick="if(event.target===this) closeScanPonModal()">
+    <div class="bg-surface bd-frame w-full max-w-md shadow-[4px_4px_0_#141412]">
+      <div class="px-4 py-3 bg-stone bd-b-frame flex items-center justify-between">
+        <span class="mono text-xs font-bold uppercase">Scan Port PON (POST /api/scan-pon)</span>
+        <button type="button" onclick="closeScanPonModal()" class="mono text-xs font-bold hover:text-signalOrange">✕</button>
       </div>
-
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-        <button onclick="closeModal('telegram-modal')" class="px-4 py-2 bg-sky-500 text-black font-extrabold rounded-xl text-xs">Simpan</button>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block mono text-[10px] text-muted uppercase mb-1">Pilih OLT</label>
+          <select id="scan-olt-select" class="field-input">
+            <option value="Hioso HA7304 Sukamelang">Hioso HA7304 Sukamelang</option>
+            <option value="Hioso HA7304 Panglejar">Hioso HA7304 Panglejar</option>
+            <option value="HSAirpo Cibarola">HSAirpo Cibarola</option>
+            <option value="HSAirpo Flamboyan">HSAirpo Flamboyan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block mono text-[10px] text-muted uppercase mb-1">Port PON</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="triggerScanPon(document.getElementById('scan-olt-select').value, 'PON 1/1'); closeScanPonModal();" class="hw-btn hw-btn-flat">1/1</button>
+            <button type="button" onclick="triggerScanPon(document.getElementById('scan-olt-select').value, 'PON 1/2'); closeScanPonModal();" class="hw-btn hw-btn-flat">1/2</button>
+            <button type="button" onclick="triggerScanPon(document.getElementById('scan-olt-select').value, 'PON 1/3'); closeScanPonModal();" class="hw-btn hw-btn-flat">1/3</button>
+            <button type="button" onclick="triggerScanPon(document.getElementById('scan-olt-select').value, 'PON 1/4'); closeScanPonModal();" class="hw-btn hw-btn-flat">1/4</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 4: OLT & PON EXPLORER -->
-  <div id="pon-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
-    <div class="glass-card rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl relative border-slate-700">
-      <button onclick="closeModal('pon-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-16 md:bottom-12 right-3 md:right-4 z-[60] space-y-2 max-w-xs w-full pointer-events-none"></div>
 
-      <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
-        <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl">
-          <i class="fa-solid fa-network-wired text-2xl"></i>
-        </div>
-        <div>
-          <h3 class="text-base font-bold text-white" id="pon-modal-title">Daftar OLT</h3>
-          <p class="text-xs text-slate-400" id="pon-modal-subtitle">Memuat data...</p>
-        </div>
-      </div>
-
-      <!-- Kontainer dinamis untuk OLT & PON -->
-      <div id="pon-container" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2"></div>
-
-      <div class="flex items-center justify-end pt-2 border-t border-slate-800">
-        <button onclick="closeModal('pon-modal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold transition hover:bg-slate-700">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast-container" class="fixed bottom-4 left-3 right-3 mx-auto z-[70] space-y-2 max-w-sm pointer-events-none"></div>
-
-  <!-- ========================================== -->
-  <!-- AUDIO & MODAL ALARM MASSAL (JALUR PUTUS)   -->
-  <!-- ========================================== -->
-  <audio id="alarm-audio" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" preload="auto" loop></audio>
-
-  <div id="alarm-modal" class="fixed inset-0 bg-rose-950/95 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4 transition-all">
-    <div class="bg-rose-900 border-4 border-rose-500 rounded-3xl max-w-sm w-full p-6 text-center shadow-[0_0_80px_rgba(244,63,94,0.8)] animate-pulse">
-        <i class="fa-solid fa-triangle-exclamation text-7xl text-white mb-4 fa-beat"></i>
-        <h2 class="text-3xl font-black text-white mb-2">CRITICAL ALARM!</h2>
-        <p class="text-rose-200 text-sm mb-4">Terdeteksi <span id="alarm-count" class="font-black text-white text-xl bg-rose-950 px-2 py-1 rounded">0</span> pelanggan OFFLINE beruntun dari:</p>
-        
-        <div id="alarm-node" class="text-xl sm:text-2xl font-extrabold text-white mb-6 bg-rose-950/50 py-3 px-2 rounded-xl border border-rose-500/50 leading-relaxed">OLT TARGET</div>
-        
-        <p class="text-[11px] text-rose-300 mb-6 font-mono bg-rose-950/30 p-2 rounded-lg">
-           Indikasi FO Jalur Utama Putus (LOS) atau Mati Lampu Massal pada OLT.
-        </p>
-        
-        <button onclick="stopAlarm()" class="w-full py-3.5 bg-white hover:bg-slate-200 text-rose-900 font-extrabold rounded-xl shadow-xl active:scale-95 transition text-lg">
-            MATIKAN ALARM
-        </button>
-    </div>
-  </div>
-
-  <!-- SOCKET.IO & APPLICATION SCRIPT -->
-  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
   <script>
-    let customers = [];
-    let currentFilter = 'ALL';
-    let trapLogsCount = 0;
-    let currentPonMacs = null; 
+    // ---------------------------------------------------------------------
+    // CONFIG (Persisted in localStorage)
+    // ---------------------------------------------------------------------
+    const DEFAULT_CONFIG = {
+      MODE: 'demo', // 'demo' | 'live'
+      API_BASE: '',
+      SOCKET_URL: ''
+    };
 
-    // Variable global penampung context diagnostik aktif
-    let currentDiagUser = '';
-    let currentDiagNode = '';
+    let CONFIG = { ...DEFAULT_CONFIG };
+    try {
+      const saved = JSON.parse(localStorage.getItem('rnb_optic_cfg') || 'null');
+      if (saved && typeof saved === 'object') CONFIG = { ...DEFAULT_CONFIG, ...saved };
+    } catch (_) {}
 
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('digital-clock').innerText = now.toLocaleTimeString('id-ID') + ' WIB';
-      document.getElementById('digital-date').innerText = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+    function apiUrl(path) {
+      const base = (CONFIG.API_BASE || '').replace(/\/+$/, '');
+      return base ? base + path : path;
     }
-    setInterval(updateClock, 1000);
-    updateClock();
 
-    // AUTO-SYNC PELANGGAN DARI MIKROTIK
-    async function loadCustomersFromMikrotik() {
-      try {
-        const res = await fetch('/api/customers');
-        const data = await res.json();
-        if (data.success && data.customers) {
-          customers = data.customers.map(c => ({
-            ...c,
-            rx: c.rx || '-'
-          }));
-          renderTable(true);
-          renderTopologyGrid();
+    // ---------------------------------------------------------------------
+    // REALISTIC SUBANG / RnB NETWORK DATASET (18 SUBSCRIBERS)
+    // ---------------------------------------------------------------------
+    const OLTS = [
+      { id: 'Hioso HA7304 Sukamelang', short: 'SKM', ip: '10.10.1.2', pons: ['PON 1/1', 'PON 1/2', 'PON 1/3', 'PON 1/4'] },
+      { id: 'Hioso HA7304 Panglejar', short: 'PGL', ip: '10.10.1.3', pons: ['PON 1/1', 'PON 1/2', 'PON 1/3', 'PON 1/4'] },
+      { id: 'HSAirpo Cibarola', short: 'CBR', ip: '10.10.1.4', pons: ['PON 1/1', 'PON 1/2', 'PON 1/3', 'PON 1/4'] },
+      { id: 'HSAirpo Flamboyan', short: 'FLB', ip: '10.10.1.5', pons: ['PON 1/1', 'PON 1/2', 'PON 1/3', 'PON 1/4'] }
+    ];
+
+    function genHistory(baseRx, isLos) {
+      const pts = [];
+      const now = Date.now();
+      for (let i = 23; i >= 0; i--) {
+        const t = new Date(now - i * 3600 * 1000);
+        const label = t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        if (isLos && i < 3) {
+          pts.push({ time: label, rx: null });
+        } else {
+          const jitter = Math.sin(i * 0.7) * 0.45 + (Math.random() - 0.5) * 0.35;
+          pts.push({ time: label, rx: Number(((baseRx ?? -21) + jitter).toFixed(2)) });
         }
-      } catch (err) {
-        console.error("Gagal sync data dari MikroTik:", err);
       }
+      return pts;
     }
 
-    const PAGE = 50;
-    let shown = PAGE;
-    let viewList = [];
+    let customers = [
+      { id: 1, name: 'Konter Mae', pppoe: 'skm_kontermae', olt: 'Hioso HA7304 Sukamelang', site: 'SKM', pon: 'PON 1/1', ontId: 4, odp: 'ODP-SKM-01/1:8', ip: '10.115.10.12', mac: 'A4:2B:8C:11:20:3F', sn: 'ZTEGC1A20104', model: 'ZTE F609 V3', rx: -18.4, tx: 2.3, oltRx: -19.8, temp: 39, volt: 3.31, status: 'ONLINE', uptime: '14d 06h 22m', lastCheck: '15:30 WIB' },
+      { id: 2, name: 'Ayi Fatmawati', pppoe: 'pgl_ayifatmawati', olt: 'Hioso HA7304 Panglejar', site: 'PGL', pon: 'PON 1/2', ontId: 7, odp: 'ODP-PGL-03/1:8', ip: '10.115.20.19', mac: 'E0:67:B3:22:18:9A', sn: 'HWTC8923A107', model: 'Huawei HG8245A', rx: -20.1, tx: 2.1, oltRx: -21.4, temp: 41, volt: 3.30, status: 'ONLINE', uptime: '21d 11h 05m', lastCheck: '15:28 WIB' },
+      { id: 3, name: 'Ega Medina Putri', pppoe: 'cbr_egamedina', olt: 'HSAirpo Cibarola', site: 'CBR', pon: 'PON 1/1', ontId: 2, odp: 'ODP-CBR-02/1:8', ip: '10.115.30.27', mac: '48:57:02:94:C1:02', sn: 'ZTEGD4B11022', model: 'ZTE F609 V3', rx: -25.6, tx: 2.4, oltRx: -26.2, temp: 43, volt: 3.28, status: 'HIGH RX', uptime: '03d 19h 41m', lastCheck: '15:32 WIB' },
+      { id: 4, name: 'Hendarsyah', pppoe: 'skm_hendarsyah', olt: 'Hioso HA7304 Sukamelang', site: 'SKM', pon: 'PON 1/2', ontId: 11, odp: 'ODP-SKM-04/1:8', ip: '10.115.10.44', mac: '1C:3B:F3:88:41:5E', sn: 'HWTC4500B811', model: 'Huawei HG8245H5', rx: -19.2, tx: 2.2, oltRx: -20.6, temp: 40, volt: 3.32, status: 'ONLINE', uptime: '09d 04h 12m', lastCheck: '15:29 WIB' },
+      { id: 5, name: 'Iman Heryaman', pppoe: 'flb_imanheryaman', olt: 'HSAirpo Flamboyan', site: 'FLB', pon: 'PON 1/3', ontId: 5, odp: 'ODP-FLB-02/1:8', ip: '10.115.40.51', mac: 'D4:6E:0E:77:90:AB', sn: 'FHTT11290405', model: 'Fiberhome HG6145D2', rx: -21.8, tx: 2.0, oltRx: -22.9, temp: 38, volt: 3.31, status: 'ONLINE', uptime: '18d 22h 09m', lastCheck: '15:31 WIB' },
+      { id: 6, name: 'Erat Susilawati', pppoe: 'cbr_erat', olt: 'HSAirpo Cibarola', site: 'CBR', pon: 'PON 1/2', ontId: 9, odp: 'ODP-CBR-05/1:8', ip: '10.115.30.08', mac: 'B4:F1:DA:09:33:14', sn: 'ZTEGC9012309', model: 'ZTE F609 V3', rx: null, tx: 0, oltRx: null, temp: 0, volt: 0, status: 'LOS', uptime: '00d 00h 00m', lastCheck: '15:34 WIB' },
+      { id: 7, name: 'Siti Rahma', pppoe: 'pgl_sitirahma', olt: 'Hioso HA7304 Panglejar', site: 'PGL', pon: 'PON 1/1', ontId: 3, odp: 'ODP-PGL-01/1:8', ip: '10.115.20.33', mac: '00:1A:2B:44:71:C2', sn: 'HWTC33221103', model: 'Huawei HG8245A', rx: -28.1, tx: 2.5, oltRx: -29.0, temp: 46, volt: 3.25, status: 'HIGH RX', uptime: '01d 07h 50m', lastCheck: '15:33 WIB' },
+      { id: 8, name: 'Agus Mulyana', pppoe: 'skm_agusmulyana', olt: 'Hioso HA7304 Sukamelang', site: 'SKM', pon: 'PON 1/3', ontId: 14, odp: 'ODP-SKM-06/1:8', ip: '10.115.10.72', mac: '3C:52:A1:12:89:0F', sn: 'ZTEG77120914', model: 'ZTE F609 V3', rx: -20.7, tx: 2.2, oltRx: -21.9, temp: 39, volt: 3.31, status: 'ONLINE', uptime: '30d 01h 18m', lastCheck: '15:25 WIB' },
+      { id: 9, name: 'Budi Santoso', pppoe: 'flb_budisantoso', olt: 'HSAirpo Flamboyan', site: 'FLB', pon: 'PON 1/1', ontId: 8, odp: 'ODP-FLB-01/1:8', ip: '10.115.40.15', mac: '74:DA:38:4E:55:B0', sn: 'FHTT88321008', model: 'Fiberhome HG6145D2', rx: null, tx: 0, oltRx: null, temp: 0, volt: 0, status: 'DYING GASP', uptime: '00d 00h 00m', lastCheck: '15:34 WIB' },
+      { id: 10, name: 'Dede Kurnia', pppoe: 'cbr_dedekurnia', olt: 'HSAirpo Cibarola', site: 'CBR', pon: 'PON 1/3', ontId: 6, odp: 'ODP-CBR-04/1:8', ip: '10.115.30.92', mac: '54:E6:FC:19:A0:41', sn: 'HWTC66114406', model: 'Huawei HG8245H5', rx: -22.4, tx: 2.1, oltRx: -23.5, temp: 41, volt: 3.30, status: 'ONLINE', uptime: '12d 15h 44m', lastCheck: '15:27 WIB' },
+      { id: 11, name: 'Wawan Setiawan', pppoe: 'pgl_wawan', olt: 'Hioso HA7304 Panglejar', site: 'PGL', pon: 'PON 1/3', ontId: 10, odp: 'ODP-PGL-04/1:8', ip: '10.115.20.48', mac: '64:70:02:8F:21:67', sn: 'ZTEG55091210', model: 'ZTE F609 V3', rx: -17.9, tx: 2.3, oltRx: -19.1, temp: 37, volt: 3.33, status: 'ONLINE', uptime: '27d 09h 02m', lastCheck: '15:26 WIB' },
+      { id: 12, name: 'Novi Amelia', pppoe: 'skm_noviamelia', olt: 'Hioso HA7304 Sukamelang', site: 'SKM', pon: 'PON 1/4', ontId: 1, odp: 'ODP-SKM-07/1:8', ip: '10.115.10.65', mac: '90:9A:4A:52:10:E4', sn: 'HWTC12098801', model: 'Huawei HG8245A', rx: -23.9, tx: 2.2, oltRx: -24.7, temp: 42, volt: 3.29, status: 'ONLINE', uptime: '06d 12h 30m', lastCheck: '15:30 WIB' },
+      { id: 13, name: 'Rudi Hartono', pppoe: 'flb_rudihartono', olt: 'HSAirpo Flamboyan', site: 'FLB', pon: 'PON 1/2', ontId: 12, odp: 'ODP-FLB-03/1:8', ip: '10.115.40.77', mac: 'C0:25:E9:41:09:AA', sn: 'FHTT99012212', model: 'Fiberhome HG6145D2', rx: -27.4, tx: 2.4, oltRx: -28.2, temp: 45, volt: 3.26, status: 'HIGH RX', uptime: '02d 03h 15m', lastCheck: '15:33 WIB' },
+      { id: 14, name: 'Yanti Suryani', pppoe: 'pgl_yanti', olt: 'Hioso HA7304 Panglejar', site: 'PGL', pon: 'PON 1/4', ontId: 15, odp: 'ODP-PGL-05/1:8', ip: '10.115.20.84', mac: 'A8:5E:45:61:77:01', sn: 'ZTEG33881115', model: 'ZTE F609 V3', rx: -24.8, tx: 2.1, oltRx: -25.4, temp: 42, volt: 3.29, status: 'ONLINE', uptime: '08d 18h 29m', lastCheck: '15:28 WIB' },
+      { id: 15, name: 'Taufik Hidayat', pppoe: 'cbr_taufik', olt: 'HSAirpo Cibarola', site: 'CBR', pon: 'PON 1/4', ontId: 13, odp: 'ODP-CBR-06/1:8', ip: '10.115.30.55', mac: 'F4:F2:6D:90:11:3B', sn: 'HWTC77442213', model: 'Huawei HG8245H5', rx: -19.8, tx: 2.2, oltRx: -21.0, temp: 39, volt: 3.31, status: 'ONLINE', uptime: '16d 05h 55m', lastCheck: '15:29 WIB' },
+      { id: 16, name: 'Lilis Suryati', pppoe: 'flb_lilis', olt: 'HSAirpo Flamboyan', site: 'FLB', pon: 'PON 1/4', ontId: 16, odp: 'ODP-FLB-04/1:8', ip: '10.115.40.91', mac: '28:87:BA:14:22:CD', sn: 'FHTT44556616', model: 'Fiberhome HG6145D2', rx: -21.1, tx: 2.1, oltRx: -22.3, temp: 40, volt: 3.30, status: 'ONLINE', uptime: '11d 14h 07m', lastCheck: '15:31 WIB' },
+      { id: 17, name: 'Cecep Supriadi', pppoe: 'skm_cecep', olt: 'Hioso HA7304 Sukamelang', site: 'SKM', pon: 'PON 1/1', ontId: 9, odp: 'ODP-SKM-02/1:8', ip: '10.115.10.29', mac: '70:4F:57:32:88:12', sn: 'ZTEG11990009', model: 'ZTE F609 V3', rx: -25.1, tx: 2.3, oltRx: -25.9, temp: 43, volt: 3.28, status: 'HIGH RX', uptime: '04d 20h 19m', lastCheck: '15:32 WIB' },
+      { id: 18, name: 'Rina Marlina', pppoe: 'cbr_rina', olt: 'HSAirpo Cibarola', site: 'CBR', pon: 'PON 1/1', ontId: 11, odp: 'ODP-CBR-01/1:8', ip: '10.115.30.14', mac: 'B0:4E:26:55:44:9E', sn: 'HWTC22883311', model: 'Huawei HG8245A', rx: -18.9, tx: 2.2, oltRx: -20.1, temp: 38, volt: 3.32, status: 'ONLINE', uptime: '22d 02h 47m', lastCheck: '15:30 WIB' }
+    ].map(c => ({
+      ...c,
+      history: genHistory(c.rx, c.status === 'LOS' || c.status === 'DYING GASP'),
+      events: [
+        { time: '15:30', type: c.status === 'LOS' ? 'LOS' : (c.status === 'DYING GASP' ? 'DYING GASP' : 'QUEUE'), msg: c.status === 'LOS' ? 'Optical loss detected on ' + c.pon : (c.status === 'DYING GASP' ? 'Power outage / dying gasp signal' : 'Auto-telemetry RX ' + c.rx + ' dBm') },
+        { time: '11:15', type: 'RECOVERY', msg: 'ONT registered & PPPoE session established' }
+      ]
+    }));
 
-    // FUNGSI RENDER TABEL (MENDUKUNG TOMBOL "CEK DETAIL >")
-    function renderTable(keep) {
-      if (!keep) shown = PAGE;
-      renderMetrics();
-      const box = document.getElementById('customer-list');
-      const search = document.getElementById('search-input').value.toLowerCase().trim();
-      const nodeSel = document.getElementById('node-filter-select').value;
+    // ---------------------------------------------------------------------
+    // APP STATE
+    // ---------------------------------------------------------------------
+    let currentView = 'workbench';
+    let spectrumFilter = 'ALL'; // ALL | OPTIMAL | WARNING | CRITICAL | LOS
+    let sortMode = 'worst'; // worst | name | recent
+    let selectedId = customers[2].id; // Start on an interesting warning subscriber
+    let trapLogs = [
+      { id: 1, time: '15:34:12', type: 'LOS', olt: 'HSAirpo Cibarola', user: 'cbr_erat', msg: 'ONU optical loss of signal (PON 1/2 ONT #9)' },
+      { id: 2, time: '15:33:50', type: 'DYING GASP', olt: 'HSAirpo Flamboyan', user: 'flb_budisantoso', msg: 'Dying gasp power-off alert (PON 1/1 ONT #8)' },
+      { id: 3, time: '15:33:11', type: 'HIGH RX', olt: 'Hioso HA7304 Panglejar', user: 'pgl_sitirahma', msg: 'Attenuation threshold breached: -28.1 dBm (< -27.0)' },
+      { id: 4, time: '15:32:44', type: 'HIGH RX', olt: 'HSAirpo Flamboyan', user: 'flb_rudihartono', msg: 'Attenuation threshold breached: -27.4 dBm (< -27.0)' },
+      { id: 5, time: '15:30:02', type: 'QUEUE', olt: 'Hioso HA7304 Sukamelang', user: 'skm_kontermae', msg: 'Queue #Q-9041 completed cek-redaman: -18.4 dBm' },
+      { id: 6, time: '15:25:18', type: 'RECOVERY', olt: 'Hioso HA7304 Sukamelang', user: 'skm_hendarsyah', msg: 'Link recovered — PPPoE online (-19.2 dBm)' }
+    ];
+    let trapFilter = 'ALL';
+    let autoSimTrap = true;
+    let activeQueues = [];
+    let rebootArmId = null;
+    let rebootArmTimer = null;
+    let drawerOpen = false;
+    let aktivasiHistory = [];
+    let socketInstance = null;
 
-      viewList = customers.filter(c => {
-        if (nodeSel !== 'ALL' && !c.node.toLowerCase().includes(nodeSel.toLowerCase())) return false;
-        if (currentFilter === 'ONLINE' && c.status !== 'ONLINE') return false;
-        if (currentFilter === 'LOS' && c.status === 'ONLINE') return false;
-        if (currentPonMacs !== null) {
-          const m = c.mac.replace(/[:-]/g, '').toLowerCase();
-          if (!currentPonMacs.some(x => x.replace(/[:-]/g, '').toLowerCase() === m)) return false;
+    // ---------------------------------------------------------------------
+    // HELPERS
+    // ---------------------------------------------------------------------
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function classifySubscriber(c) {
+      if (c.status === 'LOS' || c.status === 'DYING GASP' || c.rx === null || Number.isNaN(Number(c.rx))) {
+        return 'LOS';
+      }
+      const rx = Number(c.rx);
+      if (rx >= -23.0) return 'OPTIMAL';
+      if (rx > -27.0) return 'WARNING';
+      return 'CRITICAL';
+    }
+
+    function catColor(cat) {
+      if (cat === 'OPTIMAL') return '#0D7A54';
+      if (cat === 'WARNING') return '#C27400';
+      if (cat === 'CRITICAL') return '#C9242E';
+      return '#FF4F17';
+    }
+
+    function catLabel(cat) {
+      if (cat === 'OPTIMAL') return 'OPTIMAL';
+      if (cat === 'WARNING') return 'WARNING';
+      if (cat === 'CRITICAL') return 'CRITICAL';
+      return 'LOS / OFF';
+    }
+
+    function nowWib() {
+      return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // Clamp rx -12..-32 to 0..100%
+    function rxToRulerPct(rx) {
+      if (rx === null || Number.isNaN(Number(rx))) return 100;
+      const v = Math.max(-32, Math.min(-12, Number(rx)));
+      return ((-12 - v) / 20) * 100;
+    }
+
+    // ---------------------------------------------------------------------
+    // TOAST NOTIFICATION (Flat hairline rectangle)
+    // ---------------------------------------------------------------------
+    function showToast(title, msg, tone = 'orange') {
+      const colors = { orange: '#FF4F17', emerald: '#0D7A54', crimson: '#C9242E', amber: '#C27400', ink: '#141412' };
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'bg-surface bd-frame p-3 mono text-[11px] pointer-events-auto shadow-[3px_3px_0_#141412]';
+      el.style.borderLeft = `4px solid ${colors[tone] || colors.orange}`;
+      el.innerHTML = `<div class="font-bold text-ink uppercase">${esc(title)}</div><div class="text-muted text-[10px] mt-0.5">${esc(msg)}</div>`;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    // ---------------------------------------------------------------------
+    // VIEW SWITCHER
+    // ---------------------------------------------------------------------
+    function switchView(view) {
+      currentView = view;
+      ['workbench', 'spectrum', 'traplog', 'aktivasi'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        const active = btn.dataset.mview === view;
+        btn.classList.toggle('bg-ink', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-muted', !active);
+      });
+      if (view === 'spectrum') renderSpectrumView();
+      if (view === 'traplog') renderTrapLogs();
+      if (view === 'aktivasi') updatePayloadPreview();
+      window.scrollTo({ top: 0 });
+    }
+
+    // ---------------------------------------------------------------------
+    // SPECTRUM STRIP
+    // ---------------------------------------------------------------------
+    function renderSpectrumStrip() {
+      const counts = { ALL: customers.length, OPTIMAL: 0, WARNING: 0, CRITICAL: 0, LOS: 0 };
+      let sumRx = 0, nRx = 0;
+      customers.forEach(c => {
+        const cat = classifySubscriber(c);
+        counts[cat]++;
+        if (cat !== 'LOS') { sumRx += Number(c.rx); nRx++; }
+      });
+
+      document.getElementById('cnt-all').innerText = counts.ALL;
+      document.getElementById('cnt-opt').innerText = counts.OPTIMAL;
+      document.getElementById('cnt-wrn').innerText = counts.WARNING;
+      document.getElementById('cnt-crt').innerText = counts.CRITICAL;
+      document.getElementById('cnt-los').innerText = counts.LOS;
+
+      const t = counts.ALL || 1;
+      document.getElementById('seg-opt').style.width = `${(counts.OPTIMAL / t) * 100}%`;
+      document.getElementById('seg-wrn').style.width = `${(counts.WARNING / t) * 100}%`;
+      document.getElementById('seg-crt').style.width = `${(counts.CRITICAL / t) * 100}%`;
+      document.getElementById('seg-los').style.width = `${(counts.LOS / t) * 100}%`;
+
+      document.getElementById('avg-rx-val').innerText = nRx ? `${(sumRx / nRx).toFixed(1)} dBm` : '-- dBm';
+
+      ['ALL', 'OPTIMAL', 'WARNING', 'CRITICAL', 'LOS'].forEach(k => {
+        const b = document.getElementById('spec-btn-' + k);
+        b.classList.toggle('underline', spectrumFilter === k);
+        b.classList.toggle('decoration-2', spectrumFilter === k);
+        b.classList.toggle('underline-offset-4', spectrumFilter === k);
+      });
+    }
+
+    function setSpectrumFilter(cat) {
+      spectrumFilter = cat;
+      if (currentView !== 'workbench') switchView('workbench');
+      renderSpectrumStrip();
+      renderRail();
+    }
+
+    function resetFilters() {
+      spectrumFilter = 'ALL';
+      document.getElementById('rail-search').value = '';
+      document.getElementById('rail-olt-filter').value = 'ALL';
+      renderSpectrumStrip();
+      renderRail();
+    }
+
+    function cycleSort() {
+      const order = ['worst', 'name', 'recent'];
+      const labels = { worst: 'TERBURUK', name: 'NAMA', recent: 'TERBARU' };
+      sortMode = order[(order.indexOf(sortMode) + 1) % order.length];
+      document.getElementById('rail-sort-label').innerText = labels[sortMode];
+      renderRail();
+    }
+
+    // ---------------------------------------------------------------------
+    // LEFT PANE: SIGNAL RAIL
+    // ---------------------------------------------------------------------
+    function getFilteredCustomers() {
+      const q = (document.getElementById('rail-search').value || '').toLowerCase().trim();
+      const oltSel = document.getElementById('rail-olt-filter').value;
+      let list = customers.filter(c => {
+        if (spectrumFilter !== 'ALL' && classifySubscriber(c) !== spectrumFilter) return false;
+        if (oltSel !== 'ALL' && c.olt !== oltSel) return false;
+        if (q) {
+          const hay = `${c.name} ${c.pppoe} ${c.ip} ${c.mac} ${c.odp} ${c.sn} ${c.pon}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
-        if (search && !(c.name.toLowerCase().includes(search) || c.node.toLowerCase().includes(search) || c.ip.includes(search) || c.mac.toLowerCase().includes(search))) return false;
         return true;
       });
 
-      document.getElementById('list-count').innerText = `${viewList.length} pelanggan`;
-      document.getElementById('btn-more').classList.toggle('hidden', viewList.length <= shown);
+      if (sortMode === 'worst') {
+        list.sort((a, b) => {
+          const av = classifySubscriber(a) === 'LOS' ? -99 : Number(a.rx);
+          const bv = classifySubscriber(b) === 'LOS' ? -99 : Number(b.rx);
+          return av - bv;
+        });
+      } else if (sortMode === 'name') {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      } else {
+        list.sort((a, b) => b.id - a.id);
+      }
+      return list;
+    }
 
-      if (viewList.length === 0) {
-        box.innerHTML = '<div class="px-4 py-10 text-center text-xs text-slate-500">Tidak ada pelanggan yang sesuai filter</div>';
+    function renderRail() {
+      const list = getFilteredCustomers();
+      const container = document.getElementById('signal-rail-list');
+      document.getElementById('rail-count-label').innerText = `Menampilkan ${list.length} pelanggan`;
+      const hasFilter = spectrumFilter !== 'ALL' || document.getElementById('rail-olt-filter').value !== 'ALL' || document.getElementById('rail-search').value.trim() !== '';
+      document.getElementById('rail-reset-btn').classList.toggle('hidden', !hasFilter);
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center mono text-[11px] text-muted">Tidak ada pelanggan yang cocok dengan filter.</div>`;
         return;
       }
 
-      box.innerHTML = viewList.slice(0, shown).map((c, i) => {
-        const online = c.status === 'ONLINE';
-        const dot = online ? 'bg-emerald-500' : 'bg-rose-500';
-        const rxNum = parseFloat(c.rx);
-        const rxCls = !online ? 'text-slate-600' : (rxNum < -25 ? 'text-orange-400' : 'text-purple-300');
-        const name = String(c.name).replace(/</g, '&lt;');
-        
-        const redamanText = (online && c.rx && c.rx !== '-' && c.rx !== 'Tdk Ditemukan') ? `${c.rx} dBm` : '';
+      container.innerHTML = list.map(c => {
+        const cat = classifySubscriber(c);
+        const col = catColor(cat);
+        const isSel = c.id === selectedId;
+        const rxTxt = cat === 'LOS' ? (c.status === 'DYING GASP' ? 'DG' : 'LOS') : Number(c.rx).toFixed(1);
+        const rulerPct = rxToRulerPct(c.rx);
+        const threshPct = rxToRulerPct(-27.0); // 75%
 
-        return `<button onclick="openDiagByIdx(${i})" class="row-tap w-full text-left flex items-center gap-3 px-3.5 py-3 hover:bg-slate-800/50 transition border-b border-transparent hover:border-slate-800">
-          <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dot}"></span>
-          <span class="min-w-0 flex-1">
-            <span class="block text-[13px] font-bold text-slate-100 truncate">${name}</span>
-            <span class="block text-[11px] text-cyan-400 font-mono truncate">${c.node}</span>
-          </span>
-          <span class="text-right shrink-0 flex flex-col items-end justify-center">
-            <span class="block text-[12px] font-bold ${rxCls} font-mono mb-1">${redamanText}</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 text-cyan-400 border border-slate-700 rounded-md text-[9px] font-bold tracking-wide">
-              CEK DETAIL <i class="fa-solid fa-chevron-right text-[8px]"></i>
-            </span>
-          </span>
-        </button>`;
+        return `
+          <div class="rail-row px-3 py-2.5 flex flex-col gap-1.5 ${isSel ? 'selected' : ''}" onclick="selectCustomer(${c.id})">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0">
+                <span class="w-[3px] h-8 shrink-0 mt-0.5" style="background:${col}"></span>
+                <div class="min-w-0">
+                  <div class="mono text-[12px] font-bold leading-tight truncate text-ink">${esc(c.pppoe)}</div>
+                  <div class="text-[11px] text-muted truncate leading-tight mt-0.5">${esc(c.name)} <span class="mono text-[10px] px-1 bg-stone text-ink ml-1">${esc(c.site)} · ${esc(c.pon.replace('PON ', 'P'))}</span></div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="mono text-[16px] font-bold leading-none tabular" style="color:${cat === 'LOS' ? '#141412' : col}">${rxTxt}</div>
+                <div class="mono text-[9px] text-muted mt-0.5">${cat === 'LOS' ? esc(c.status) : 'dBm'}</div>
+              </div>
+            </div>
+            <!-- Mini Horizontal Optical Ruler (-12 to -32 dBm) -->
+            <div class="relative h-[8px] flex items-center pl-[11px]">
+              <div class="relative w-full h-[3px] bg-rule">
+                <div class="absolute top-0 bottom-0 left-0 bg-emeraldOp/30" style="width:${rxToRulerPct(-23)}%"></div>
+                <div class="absolute top-0 bottom-0 bg-amberOp/35" style="left:${rxToRulerPct(-23)}%; width:${rxToRulerPct(-27) - rxToRulerPct(-23)}%"></div>
+                <div class="absolute top-0 bottom-0 right-0 bg-crimsonOp/35" style="left:${threshPct}%"></div>
+                <!-- Threshold tick at -27 dBm -->
+                <span class="absolute -top-[2px] w-[1px] h-[7px] bg-ink" style="left:${threshPct}%"></span>
+                <!-- Subscriber marker pin -->
+                ${cat === 'LOS'
+                  ? `<span class="absolute -top-[3px] right-0 w-[6px] h-[9px] bg-signalOrange"></span>`
+                  : `<span class="absolute -top-[3px] w-[5px] h-[9px] -ml-[2.5px]" style="left:${rulerPct}%; background:${col}; border:1px solid #141412;"></span>`}
+              </div>
+            </div>
+          </div>
+        `;
       }).join('');
     }
 
-    function showMore() { shown += PAGE; renderTable(true); }
-
-    function openDiagByIdx(i) {
-      const c = viewList[i];
-      if (c) openDiagnostics(c.name, c.node, c.mac, c.ip, c.rx, c.status);
+    function selectCustomer(id, openMobileInspector = true) {
+      selectedId = id;
+      rebootArmId = null;
+      if (rebootArmTimer) { clearTimeout(rebootArmTimer); rebootArmTimer = null; }
+      renderRail();
+      renderInspector();
+      if (openMobileInspector && window.innerWidth < 768) {
+        document.getElementById('workbench-rail').classList.add('hidden');
+        document.getElementById('workbench-inspector').classList.remove('hidden');
+        window.scrollTo({ top: 0 });
+      }
     }
 
-    function toggleMenu(open) {
-      document.getElementById('drawer').classList.toggle('-translate-x-full', !open);
-      document.getElementById('drawer-backdrop').classList.toggle('hidden', !open);
-      document.body.classList.toggle('overflow-hidden', open);
+    function mobileBackToRail() {
+      document.getElementById('workbench-inspector').classList.add('hidden');
+      document.getElementById('workbench-rail').classList.remove('hidden');
     }
 
-    function renderMetrics() {
-      const total = customers.length;
-      const online = customers.filter(c => c.status === 'ONLINE').length;
-      const los = customers.filter(c => c.status !== 'ONLINE').length; 
-      const onlinePct = total > 0 ? ((online / total) * 100).toFixed(0) : 0;
+    // ---------------------------------------------------------------------
+    // RIGHT PANE: LIVE OPTICAL DIAGNOSTIC INSPECTOR
+    // ---------------------------------------------------------------------
+    function renderInspector() {
+      const c = customers.find(x => x.id === selectedId) || customers[0];
+      const box = document.getElementById('inspector-content');
+      if (!c) {
+        box.innerHTML = `<div class="p-8 bg-surface bd-frame mono text-xs text-muted">Pilih pelanggan dari Signal Rail.</div>`;
+        return;
+      }
 
-      document.getElementById('metric-total').innerText = total;
-      document.getElementById('metric-online').innerText = online;
-      document.getElementById('metric-online-pct').innerText = `${onlinePct}%`;
-      document.getElementById('metric-los').innerText = los;
+      const cat = classifySubscriber(c);
+      const col = catColor(cat);
+      const isLos = cat === 'LOS';
+      const margin = isLos ? null : Number((Number(c.rx) - (-27.0)).toFixed(1));
+      const rxDisplay = isLos ? (c.status === 'DYING GASP' ? 'DG' : 'LOS') : Number(c.rx).toFixed(1);
+      const stampBg = cat === 'OPTIMAL' ? 'bg-emeraldTint text-emeraldOp' : (cat === 'WARNING' ? 'bg-amberTint text-amberOp' : (cat === 'CRITICAL' ? 'bg-crimsonTint text-crimsonOp' : 'bg-ink text-white'));
 
-      document.getElementById('cnt-all').innerText = total;
-      document.getElementById('cnt-online').innerText = online;
-      document.getElementById('cnt-los').innerText = los;
-    }
+      // Active queue job for this customer?
+      const runningJob = activeQueues.find(q => q.target === c.pppoe && q.status !== 'done');
 
-    function renderTopologyGrid() {
-      const container = document.getElementById('topology-grid-container');
-      container.innerHTML = '';
+      // Precision SVG Linear Optical Gauge (-10 to -35 dBm)
+      const gaugeSvg = buildLinearGaugeSvg(c.rx, isLos, col);
 
-      const nodes = [...new Set(customers.map(c => c.node))];
-      nodes.forEach(nodeName => {
-        const list = customers.filter(c => c.node === nodeName);
-        const div = document.createElement('div');
-        div.className = "glass-card p-4 rounded-2xl space-y-2";
-        
-        let itemsHtml = '';
-        list.slice(0, 5).forEach(c => {
-          let dot = c.status === 'ONLINE' ? 'bg-emerald-500' : 'bg-rose-500';
-          itemsHtml += `<div class="flex items-center justify-between py-1 border-b border-slate-800/50 text-xs font-mono">
-            <span class="text-slate-200 font-bold">${c.name}</span>
-            <span class="w-2.5 h-2.5 rounded-full ${dot}"></span>
-          </div>`;
-        });
+      // 24h Sparkline SVG
+      const sparkSvg = buildSparklineSvg(c.history, c.id);
 
-        div.innerHTML = `
-          <div class="font-bold text-cyan-400 mb-2 border-b border-slate-800 pb-2 flex items-center justify-between font-mono cursor-pointer hover:text-cyan-300 transition group" onclick="bukaPonModal('${nodeName}')">
-            <span><i class="fa-solid fa-server mr-1"></i> ${nodeName} <i class="fa-solid fa-up-right-from-square text-[10px] ml-1 text-slate-500 group-hover:text-cyan-400"></i></span>
-            <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">${list.length} User</span>
+      // Reboot 2-click label
+      const rebootArmed = rebootArmId === c.id;
+
+      box.innerHTML = `
+        <!-- Top Identity Strip -->
+        <div class="bg-surface bd-frame p-4 flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl md:text-2xl font-bold tracking-tight leading-none">${esc(c.name)}</h1>
+              <span class="mono text-[10px] font-bold px-2 py-0.5 bd-frame ${stampBg}">${esc(c.status)}</span>
+            </div>
+            <div class="mono text-[11px] text-muted mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span class="text-ink font-semibold">${esc(c.pppoe)}</span>
+              <span>·</span>
+              <span>${esc(c.odp)}</span>
+              <span>·</span>
+              <span class="text-ink">${esc(c.olt)} · ${esc(c.pon)} · ONT #${c.ontId}</span>
+            </div>
           </div>
-          ${itemsHtml}
-        `;
-        container.appendChild(div);
-      });
-    }
+          <div class="mono text-[10px] text-right text-muted shrink-0">
+            <div>LAST CHECK</div>
+            <div class="text-ink font-bold mt-0.5">${esc(c.lastCheck)}</div>
+          </div>
+        </div>
 
-    function setFilter(flt) {
-      currentFilter = flt;
-      const ids = { ALL: 'all', ONLINE: 'online', LOS: 'los' };
-      Object.values(ids).forEach(id => document.getElementById(`flt-${id}`).classList.remove('on'));
-      document.getElementById(`flt-${ids[flt]}`).classList.add('on');
-      renderTable();
-    }
-
-    function resetPonFilter() {
-      currentPonMacs = null;
-      document.getElementById('flt-pon-reset').classList.add('hidden');
-      document.getElementById('node-filter-select').value = 'ALL';
-      document.getElementById('label-pon-filter').innerText = "Live Sync Active";
-      showToast('FILTER DIHAPUS', 'Menampilkan semua pelanggan di tabel.', 'cyan');
-      renderTable();
-    }
-
-    async function openDiagnostics(name, node, mac, ip, rx, status) {
-        currentDiagUser = name;
-        currentDiagNode = node;
-
-        document.getElementById('diag-name').innerText = name;
-        document.getElementById('diag-server').innerText = `Server Node: ${node}`;
-        document.getElementById('diag-mac').innerText = mac;
-        document.getElementById('diag-ip').innerText = ip;
-
-        const diagStatus = document.getElementById('diag-status');
-        const trapBox = document.getElementById('diag-trap-box');
-        
-        const boxRx = document.getElementById('box-rx');
-        boxRx.className = 'bg-slate-950 p-3 rounded-xl border border-slate-800 transition-all duration-300'; 
-
-        if (status === 'ONLINE') {
-            diagStatus.innerText = 'ONLINE (NORMAL)';
-            diagStatus.className = 'font-bold text-emerald-400';
-            trapBox.className = 'p-3.5 rounded-xl border bg-emerald-950/20 border-emerald-800/40 text-xs space-y-1 text-emerald-300 font-mono';
-            trapBox.innerHTML = `<div><i class="fa-solid fa-circle-check"></i> Sinyal & Daya Listrik Normal</div><p class="text-[11px] text-emerald-400/80">ONT terhubung sempurna dengan OLT.</p>`;
-        } else {
-            diagStatus.innerText = '🚨 LOSE KONEKSI / OFFLINE';
-            diagStatus.className = 'font-bold text-rose-400';
-            trapBox.className = 'p-3.5 rounded-xl border bg-rose-950/20 border-rose-800/40 text-xs space-y-1 text-rose-300 font-mono';
-            trapBox.innerHTML = `<div><i class="fa-solid fa-scissors"></i> Terdeteksi Loss of Signal (LOS) / Offline</div><p class="text-[11px] text-rose-400/80">Kabel Drop Core terputus atau Adaptor Router dicabut.</p>`;
-        }
-
-        openModal('diag-modal');
-
-        if (status === 'ONLINE') {
-            boxRx.classList.add('rx-box-idle');
-            document.getElementById('diag-rx').innerHTML = '<span class="text-sky-400 text-[11px] font-bold flex items-center gap-1.5 mt-1"><i class="fa-solid fa-hand-point-down fa-bounce text-sm"></i> KLIK CEK REDAMAN</span>';
-            
-            const btnCek = document.getElementById('btn-cek-redaman');
-            if(btnCek) {
-                btnCek.classList.remove('hidden');
-                btnCek.disabled = false;
-                btnCek.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Cek Redaman';
-            }
-        } else {
-             document.getElementById('diag-rx').innerHTML = '<span class="text-rose-400 font-bold mt-1 block">OFFLINE</span>';
-             const btnCek = document.getElementById('btn-cek-redaman');
-             if(btnCek) btnCek.classList.add('hidden'); 
-        }
-    }
-
-    async function eksekusiCekRedaman() {
-        if (!currentDiagUser || !currentDiagNode) return;
-
-        const btn = document.getElementById('btn-cek-redaman');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan...';
-        
-        const boxRx = document.getElementById('box-rx');
-        boxRx.classList.remove('rx-box-idle');
-        boxRx.classList.add('rx-box-loading');
-        document.getElementById('diag-rx').innerHTML = '<span class="text-amber-400 text-[11px] font-bold flex items-center gap-1.5 mt-1"><i class="fa-solid fa-satellite-dish fa-fade text-sm"></i> MENGHUBUNGKAN...</span>';
-
-        try {
-            let serverKey = currentDiagNode;
-            const resServer = await fetch(`/api/server-olt/${encodeURIComponent(currentDiagNode)}`);
-            const dataServer = await resServer.json();
-            if (dataServer.success) serverKey = dataServer.serverKey;
-
-            const res = await fetch('/api/cek-redaman', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ serverKey, username: currentDiagUser })
-            });
-            const data = await res.json();
-            
-            if (data.queueId) {
-                pollCekRedamanResultQueue(data.queueId);
-            }
-        } catch (err) {
-            boxRx.classList.remove('rx-box-loading');
-            document.getElementById('diag-rx').innerHTML = '<span class="text-rose-400 mt-1 block">Gagal Server</span>';
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Cek Redaman';
-        }
-    }
-
-    function pollCekRedamanResultQueue(queueId) {
-        let hasNotifiedProcessing = false;
-        let lastPosition = 0;
-        const boxRx = document.getElementById('box-rx');
-        
-        const interval = setInterval(async () => {
-            try {
-                const res = await fetch(`/api/queue-result/${queueId}`);
-                const data = await res.json();
-                
-                if (data.status === 'pending') {
-                    if (lastPosition !== data.position) {
-                        showToast('MENGANTRE', `Anda berada di antrian ke-${data.position}. Mohon tunggu.`, 'amber');
-                        lastPosition = data.position;
-                    }
-                    document.getElementById('diag-rx').innerHTML = `<span class="text-amber-400 text-[11px] font-bold flex items-center gap-1.5 mt-1"><i class="fa-solid fa-hourglass-half fa-spin text-sm"></i> ANTRIAN KE-${data.position}</span>`;
-                    document.getElementById('btn-cek-redaman').innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Antri (${data.position})...`;
-                } 
-                else if (data.status === 'processing') {
-                    if (!hasNotifiedProcessing) {
-                        showToast('ANTRIAN SELESAI', 'Otomatis memindai redaman ke OLT!', 'cyan');
-                        hasNotifiedProcessing = true;
-                        
-                        boxRx.classList.remove('rx-box-loading');
-                        boxRx.classList.add('rx-box-scanning');
-                        
-                        document.getElementById('diag-rx').innerHTML = '<span class="text-cyan-400 text-[11px] font-bold flex items-center gap-1.5 mt-1"><i class="fa-solid fa-satellite-dish fa-beat text-sm"></i> MEMINDAI OLT...</span>';
-                        document.getElementById('btn-cek-redaman').innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat"></i> Memindai...';
-                    }
-                } 
-                else if (data.status === 'done') {
-                    clearInterval(interval);
-                    let redamanText = "Tdk Ditemukan";
-                    if(data.data && data.data.olt && data.data.olt.includes("Redaman:")) {
-                        const match = data.data.olt.match(/Redaman:\s*\*([-\d.]+\s*dBm)\*/);
-                        if(match && match[1]) redamanText = match[1];
-                    }
-                    
-                    boxRx.classList.remove('rx-box-loading', 'rx-box-scanning');
-                    boxRx.classList.add('rx-box-done');
-                    document.getElementById('diag-rx').innerHTML = `<span class="text-purple-300 font-bold text-sm mt-1 block">${redamanText}</span>`;
-                    
-                    const btnCek = document.getElementById('btn-cek-redaman');
-                    btnCek.disabled = false;
-                    btnCek.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Cek Redaman';
-                } 
-                else if (data.status === 'error') {
-                    clearInterval(interval);
-                    boxRx.classList.remove('rx-box-loading', 'rx-box-scanning');
-                    document.getElementById('diag-rx').innerHTML = '<span class="text-rose-400 font-bold mt-1 block">Error OLT</span>';
-                    
-                    const btnCek = document.getElementById('btn-cek-redaman');
-                    btnCek.disabled = false;
-                    btnCek.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Cek Redaman';
-                }
-            } catch (e) {
-                clearInterval(interval);
-            }
-        }, 2000);
-    }
-
-    function eksekusiRemote() {
-        const ip = document.getElementById('diag-ip').innerText;
-        if (!ip || ip === 'Dynamic' || ip === '-' || ip.includes('Error') || ip === '192.168.0.1') {
-            showToast('GAGAL REMOTE', 'IP Address belum terdeteksi atau masih Dynamic', 'rose');
-            return;
-        }
-        window.open(`http://${ip}`, '_blank');
-        showToast('MEMBUKA TAB BARU', `Menghubungkan ke http://${ip}`, 'cyan');
-    }
-
-    async function eksekusiBukaIsolir() {
-      if (!currentDiagUser || !currentDiagNode) {
-        showToast('ERROR', 'Data pelanggan tidak ditemukan', 'rose');
-        return;
-      }
-
-      const btn = document.getElementById('btn-buka-isolir');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Eksekusi...';
-
-      try {
-        let serverKey = currentDiagNode;
-        const resServer = await fetch(`/api/server-olt/${encodeURIComponent(currentDiagNode)}`);
-        const dataServer = await resServer.json();
-        if (dataServer.success) {
-          serverKey = dataServer.serverKey;
-        }
-
-        const res = await fetch('/api/aktivasi', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ serverKey, username: currentDiagUser })
-        });
-
-        const data = await res.json();
-        
-        if (data.queueId) {
-          pollAktivasiResult(data.queueId);
-        } else if (data.success) {
-          showToast('BERHASIL', `Aktivasi/Buka Isolir untuk ${currentDiagUser} Berhasil!`, 'emerald');
-          closeModal('diag-modal');
-          loadCustomersFromMikrotik();
-        } else {
-          showToast('GAGAL', data.error || 'Proses aktivasi gagal', 'rose');
-        }
-      } catch (err) {
-        showToast('ERROR', 'Gagal terhubung ke API Aktivasi Server', 'rose');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-lock-open"></i> Buka Isolir';
-      }
-    }
-
-    function pollAktivasiResult(queueId) {
-      const interval = setInterval(async () => {
-        try {
-          const res = await fetch(`/api/queue-result/${queueId}`);
-          const data = await res.json();
-          if (data.status === 'done') {
-            clearInterval(interval);
-            showToast('BERHASIL', `Aktivasi/Buka Isolir untuk ${currentDiagUser} Berhasil!`, 'emerald');
-            closeModal('diag-modal');
-            loadCustomersFromMikrotik();
-          } else if (data.status === 'error') {
-            clearInterval(interval);
-            showToast('GAGAL', data.error || 'Terjadi kesalahan sistem', 'rose');
-          }
-        } catch (e) {
-          clearInterval(interval);
-        }
-      }, 2000);
-    }
-
-    async function eksekusiRebootOnt() {
-      if (!currentDiagUser || !currentDiagNode) {
-        showToast('ERROR', 'Data pelanggan tidak ditemukan', 'rose');
-        return;
-      }
-
-      if (!confirm(`Yakin ingin me-restart koneksi ONT / PPPoE milik ${currentDiagUser}?`)) {
-        return;
-      }
-
-      const btn = document.getElementById('btn-reboot-ont');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
-
-      try {
-        let serverKey = currentDiagNode;
-        const resServer = await fetch(`/api/server-olt/${encodeURIComponent(currentDiagNode)}`);
-        const dataServer = await resServer.json();
-        if (dataServer.success) {
-          serverKey = dataServer.serverKey;
-        }
-
-        const mac = document.getElementById('diag-mac').innerText;
-
-        const res = await fetch('/api/reboot-ont', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ serverKey, username: currentDiagUser, mac })
-        });
-
-        const data = await res.json();
-        
-        if (data.queueId) {
-          pollRebootResult(data.queueId);
-        } else if (data.success) {
-          showToast('BERHASIL', `Restart koneksi ${currentDiagUser} Berhasil!`, 'emerald');
-          closeModal('diag-modal');
-          loadCustomersFromMikrotik();
-        } else {
-          showToast('GAGAL', data.error || 'Proses restart gagal', 'rose');
-        }
-      } catch (err) {
-        showToast('ERROR', 'Gagal terhubung ke API Reboot Server', 'rose');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-power-off"></i> Reboot ONT';
-      }
-    }
-
-    function pollRebootResult(queueId) {
-      const interval = setInterval(async () => {
-        try {
-          const res = await fetch(`/api/queue-result/${queueId}`);
-          const data = await res.json();
-          if (data.status === 'done') {
-            clearInterval(interval);
-            showToast('BERHASIL', `Restart koneksi ${currentDiagUser} Berhasil!`, 'emerald');
-            closeModal('diag-modal');
-            loadCustomersFromMikrotik();
-          } else if (data.status === 'error') {
-            clearInterval(interval);
-            showToast('GAGAL', data.error || 'Terjadi kesalahan sistem', 'rose');
-          }
-        } catch (e) {
-          clearInterval(interval);
-        }
-      }, 2000);
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    let trapCounters = {};
-    const socket = io();
-    
-    socket.on('connect', () => {
-      addConsoleLog('INFO', 'Terhubung ke NMS Backend Engine UDP:162');
-    });
-
-    socket.on('nms_olt_event', (data) => {
-      addConsoleLog(data.type, `${data.oltName} -> ${data.message}`);
-      
-      let match = customers.find(c => c.mac.toLowerCase() === data.macAddress?.toLowerCase());
-      if (match) {
-        match.status = data.type;
-        renderTable(true);
-      }
-
-      if (data.type === 'LOS' || data.type === 'DYING_GASP') {
-          let key = data.oltName + '_' + data.type; 
-          
-          if (!trapCounters[key]) {
-              trapCounters[key] = { count: 0, timer: null };
-          }
-          
-          trapCounters[key].count++; 
-          
-          if (trapCounters[key].count >= 8) {
-              triggerMassOutageAlarm(data.oltName, trapCounters[key].count, data.type);
-              trapCounters[key].count = 0; 
-          }
-
-          clearTimeout(trapCounters[key].timer);
-          trapCounters[key].timer = setTimeout(() => {
-              if (trapCounters[key]) trapCounters[key].count = 0;
-          }, 15000);
-      }
-    });
-
-    function triggerMassOutageAlarm(oltName, count, type) {
-        let alasan = type === 'DYING_GASP' ? 'MATI LISTRIK (DYING GASP)' : 'KABEL PUTUS (LOS)';
-        
-        document.getElementById('alarm-count').innerText = count;
-        document.getElementById('alarm-node').innerText = `${oltName.toUpperCase()}\n⚠️ ${alasan}`; 
-        document.getElementById('alarm-modal').classList.remove('hidden');
-        
-        const audio = document.getElementById('alarm-audio');
-        if(audio) {
-            audio.currentTime = 0;
-            audio.play().catch(e => console.log("Auto-play diblokir browser, harap klik area web terlebih dahulu."));
-        }
-    }
-
-    function stopAlarm() {
-        document.getElementById('alarm-modal').classList.add('hidden');
-        const audio = document.getElementById('alarm-audio');
-        if(audio) {
-            audio.pause();
-            audio.currentTime = 0;
-        }
-    }
-
-    socket.on('realtime_redaman_result', (data) => {
-      if (currentDiagUser && data.username.toLowerCase() === currentDiagUser.toLowerCase()) {
-         let redamanText = "Tdk Ditemukan";
-         if(data.redamanText && data.redamanText.includes("Redaman:")) {
-             const match = data.redamanText.match(/Redaman:\s*\*([-\d.]+\s*dBm)\*/);
-             if(match && match[1]) {
-                 redamanText = match[1];
-             }
-         }
-
-         const boxRx = document.getElementById('box-rx');
-         if (boxRx) {
-             boxRx.classList.remove('rx-box-loading', 'rx-box-scanning');
-             boxRx.classList.add('rx-box-done');
-         }
-
-         const diagRxElement = document.getElementById('diag-rx');
-         if (diagRxElement) {
-             diagRxElement.innerHTML = `<span class="text-purple-300 font-bold text-sm mt-1 block">${redamanText}</span>`;
-         }
-         
-         let matchCust = customers.find(c => c.name.toLowerCase() === currentDiagUser.toLowerCase());
-         if(matchCust) {
-             matchCust.rx = redamanText.replace(' dBm', '');
-             renderTable(true);
-         }
-      }
-    });
-    
-    function addConsoleLog(type, message) {
-      const consoleBox = document.getElementById('console-stream');
-      const logEntry = document.createElement('div');
-      logEntry.className = "p-3 rounded-xl bg-slate-950/80 border border-slate-800 font-mono text-[11px]";
-
-      let badge = '<span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-bold">[INFO]</span>';
-      if (type === 'DYING_GASP') badge = '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">[TRAP: DYING_GASP]</span>';
-      if (type === 'LOS') badge = '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">[TRAP: LOS]</span>';
-
-      logEntry.innerHTML = `<div class="text-slate-500 text-[10px] mb-1">${new Date().toLocaleTimeString('id-ID')} WIB</div><div>${badge} ${message}</div>`;
-      consoleBox.prepend(logEntry);
-      trapLogsCount++;
-      document.getElementById('badge-trap-count').innerText = trapLogsCount;
-    }
-
-    function clearConsoleLog() {
-      document.getElementById('console-stream').innerHTML = '';
-      trapLogsCount = 0;
-      document.getElementById('badge-trap-count').innerText = '0';
-    }
-
-    function switchTab(tabName) {
-      ['list', 'topology', 'console'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
-        document.getElementById(`tab-btn-${t}`).classList.toggle('on', t === tabName);
-      });
-      toggleMenu(false);
-      window.scrollTo(0, 0);
-    }
-
-    function showToast(title, body, color = 'cyan') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      let borderClass = color === 'amber' ? 'border-amber-500' : (color === 'rose' ? 'border-rose-500' : (color === 'emerald' ? 'border-emerald-500' : 'border-cyan-500'));
-      toast.className = `p-3.5 bg-slate-900/90 backdrop-blur-md border-l-4 ${borderClass} rounded-2xl shadow-2xl text-xs space-y-1 border-slate-800 pointer-events-auto font-mono`;
-      toast.innerHTML = `<div class="font-extrabold text-slate-100">${title}</div><p class="text-slate-400 text-[11px]">${body}</p>`;
-      container.appendChild(toast);
-      setTimeout(() => toast.remove(), 4000);
-    }
-
-    async function bukaPonModal(serverLabel) {
-      openModal('pon-modal');
-      document.getElementById('pon-modal-title').innerText = `Daftar OLT Node ${serverLabel}`;
-      document.getElementById('pon-modal-subtitle').innerText = 'Mengambil data dari konfigurasi...';
-      const container = document.getElementById('pon-container');
-      container.innerHTML = '<div class="text-xs text-slate-400 text-center py-8"><i class="fa-solid fa-circle-notch fa-spin text-2xl text-cyan-500 mb-3"></i><br>Memuat data...</div>';
-
-      try {
-        const res = await fetch(`/api/server-olt/${encodeURIComponent(serverLabel)}`);
-        const data = await res.json();
-        
-        if (data.success) {
-          document.getElementById('pon-modal-subtitle').innerText = `Ditemukan ${data.olts.length} perangkat OLT`;
-          container.innerHTML = '';
-          
-          if (data.olts.length === 0) {
-            container.innerHTML = '<div class="text-xs text-amber-400 text-center py-4">Tidak ada OLT yang terdaftar di node ini.</div>';
-            return;
-          }
-
-          data.olts.forEach((olt, index) => {
-            const maxPon = olt.total_pon || 8; 
-            let ponButtons = '';
-            
-            for(let i = 1; i <= maxPon; i++) {
-              ponButtons += `<button onclick="scanPonTarget('${data.serverKey}', '${olt.ip}', ${i}, '${olt.label}')" class="py-2.5 px-1 text-[10px] font-bold bg-slate-900 border border-slate-700 hover:border-cyan-400 hover:text-cyan-400 text-slate-300 rounded-lg transition flex flex-col items-center justify-center gap-1.5"><i class="fa-solid fa-ethernet text-slate-500"></i> PON ${i}</button>`;
-            }
-
-            container.innerHTML += `
-              <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 hover:border-slate-600 transition">
-                <div class="flex justify-between items-center mb-3 border-b border-slate-800/50 pb-2">
-                  <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-microchip"></i> ${olt.label || 'OLT ' + (index+1)}</span>
-                  <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-400 font-mono">${olt.ip} • ${olt.type}</span>
-                </div>
-                <div class="grid grid-cols-4 gap-2.5">
-                  ${ponButtons}
-                </div>
+        <!-- Hero Optical Readout Panel (includes id="box-rx" for backend compatibility) -->
+        <div id="box-rx" class="bg-surface bd-frame">
+          <div class="grid grid-cols-1 lg:grid-cols-12 bd-b-rule">
+            <!-- Massive RX Readout -->
+            <div class="lg:col-span-5 p-4 lg:bd-r-rule flex flex-col justify-between bg-paper/40">
+              <div class="mono text-[10px] font-bold uppercase tracking-wider text-muted flex items-center justify-between">
+                <span>RX POWER (ONT)</span>
+                <span style="color:${col}">${catLabel(cat)}</span>
               </div>
-            `;
-          });
-        }
-      } catch (err) {
-        container.innerHTML = '<div class="text-xs text-rose-400 text-center py-4">Gagal terhubung ke backend.</div>';
-      }
-    }
+              <div class="flex items-baseline gap-2 my-2">
+                <span class="mono text-[54px] md:text-[64px] font-bold leading-none tabular" style="color:${isLos ? '#141412' : col}">${rxDisplay}</span>
+                ${isLos ? '' : `<span class="mono text-lg font-semibold text-muted">dBm</span>`}
+              </div>
+              <div class="mono text-[11px] flex items-center justify-between">
+                <span class="text-muted">MARGIN (-27 dBm)</span>
+                <strong class="${isLos || margin < 0 ? 'text-crimsonOp' : 'text-emeraldOp'}">
+                  ${isLos ? 'NO SIGNAL' : (margin >= 0 ? `+${margin} dB OK` : `${margin} dB DEFISIT`)}
+                </strong>
+              </div>
+            </div>
 
-    async function scanPonTarget(serverKey, oltIp, ponNumber, oltLabel) {
-      document.getElementById('pon-container').innerHTML = `
-        <div class="text-xs text-cyan-400 text-center py-10 flex flex-col items-center">
-            <i class="fa-solid fa-satellite-dish fa-beat text-3xl mb-4"></i>
-            <span class="font-bold text-sm text-white mb-1">Membaca MAC Address dari OLT...</span>
-            <span class="text-slate-400">Target: ${oltLabel} (PON ${ponNumber})</span>
-            <span class="text-[10px] text-slate-500 mt-4 max-w-xs">Mengirim instruksi query ke OLT. Proses ini memakan waktu beberapa detik.</span>
+            <!-- Secondary Telemetry Metrics -->
+            <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 divide-x divide-y divide-rule">
+              <div class="p-3.5">
+                <div class="mono text-[9px] text-muted uppercase">TX POWER</div>
+                <div class="mono text-[18px] font-bold mt-1 tabular">${isLos ? '--' : `+${Number(c.tx).toFixed(1)}`}</div>
+                <div class="mono text-[9px] text-muted">dBm</div>
+              </div>
+              <div class="p-3.5">
+                <div class="mono text-[9px] text-muted uppercase">OLT RX</div>
+                <div class="mono text-[18px] font-bold mt-1 tabular">${isLos ? '--' : Number(c.oltRx).toFixed(1)}</div>
+                <div class="mono text-[9px] text-muted">dBm</div>
+              </div>
+              <div class="p-3.5">
+                <div class="mono text-[9px] text-muted uppercase">TEMP ONT</div>
+                <div class="mono text-[18px] font-bold mt-1 tabular">${isLos ? '--' : `${c.temp}°C`}</div>
+                <div class="mono text-[9px] text-muted">${isLos ? 'OFFLINE' : (c.temp > 44 ? 'WARM' : 'NORMAL')}</div>
+              </div>
+              <div class="p-3.5">
+                <div class="mono text-[9px] text-muted uppercase">VOLTAGE</div>
+                <div class="mono text-[18px] font-bold mt-1 tabular">${isLos ? '--' : `${c.volt}V`}</div>
+                <div class="mono text-[9px] text-muted">BIAS 3.3V</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Precision Linear SVG Optical Gauge (-10 to -35 dBm) -->
+          <div class="p-4 bg-surface">
+            <div class="flex items-center justify-between mono text-[10px] text-muted mb-1.5">
+              <span>PRECISION OPTICAL SCALE (-10 dBm → -35 dBm)</span>
+              <span>THRESHOLD: <strong class="text-ink">-27.0 dBm</strong></span>
+            </div>
+            ${gaugeSvg}
+          </div>
+
+          <!-- Inline Queue Progress Ticker (visible when checking RX) -->
+          ${runningJob ? `
+            <div class="px-4 py-2 bg-stone bd-t-frame flex items-center gap-3 mono text-[11px]">
+              <div class="w-24 h-2.5 bd-frame scan-bar shrink-0"></div>
+              <span class="font-bold">${esc(runningJob.label)}</span>
+              <span class="text-muted ml-auto">ID: ${esc(runningJob.queueId)}</span>
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Hardware Action Strip -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="triggerCekRedaman(${c.id})" ${runningJob ? 'disabled' : ''} class="hw-btn hw-btn-orange">
+            ${runningJob ? 'MEMINDAI OLT...' : 'CEK REDAMAN [R]'}
+          </button>
+          <button type="button" onclick="handleRebootClick(${c.id})" class="hw-btn ${rebootArmed ? 'hw-btn-crimson' : ''}">
+            ${rebootArmed ? 'KLIK LAGI UTK REBOOT' : 'REBOOT ONT'}
+          </button>
+          <button type="button" onclick="copyCustomerWa(${c.id})" class="hw-btn">COPY DATA</button>
+          <button type="button" onclick="openWebOnt('${esc(c.ip)}')" class="hw-btn">WEB ONT ↗</button>
+        </div>
+
+        <!-- 2-Col Technical Specs & 24h Signal History Sparkline -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left: Specs Key-Value List -->
+          <div class="lg:col-span-5 bg-surface bd-frame">
+            <div class="px-3.5 py-2 bg-stone bd-b-frame mono text-[10px] font-bold uppercase tracking-wider">Spesifikasi Teknis</div>
+            <dl class="divide-y divide-rule mono text-[11px]">
+              <div class="px-3.5 py-2 flex justify-between gap-2"><dt class="text-muted">IP Address</dt><dd class="font-semibold">${esc(c.ip)}</dd></div>
+              <div class="px-3.5 py-2 flex justify-between gap-2"><dt class="text-muted">MAC Address</dt><dd class="font-semibold">${esc(c.mac)}</dd></div>
+              <div class="px-3.5 py-2 flex justify-between gap-2"><dt class="text-muted">Serial Number</dt><dd class="font-semibold">${esc(c.sn)}</dd></div>
+              <div class="px-3.5 py-2 flex justify-between gap-2"><dt class="text-muted">Model ONT</dt><dd class="font-semibold">${esc(c.model)}</dd></div>
+              <div class="px-3.5 py-2 flex justify-between gap-2"><dt class="text-muted">ODP / Splitter</dt><dd class="font-semibold">${esc(c.odp)}</dd></div>
+              <div class="px-3.5 py-2 flex justify-between gap-2"><dt class="text-muted">Last Checked</dt><dd class="font-semibold">${esc(c.lastCheck)}</dd></div>
+              <div class="px-3.5 py-2 flex justify-between gap-2"><dt class="text-muted">Uptime</dt><dd class="font-semibold">${esc(c.uptime)}</dd></div>
+            </dl>
+          </div>
+
+          <!-- Right: 24h Optical Attenuation Sparkline -->
+          <div class="lg:col-span-7 bg-surface bd-frame flex flex-col">
+            <div class="px-3.5 py-2 bg-stone bd-b-frame mono text-[10px] font-bold uppercase tracking-wider flex items-center justify-between">
+              <span>Riwayat Redaman 24 Jam</span>
+              <span id="spark-hover-readout" class="text-signalOrange font-bold">Arahkan kursor</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+              ${sparkSvg.svg}
+              <div class="flex items-center justify-between mono text-[10px] text-muted bd-t-rule pt-2">
+                <span>MIN: <strong class="text-ink">${sparkSvg.min}</strong></span>
+                <span>AVG: <strong class="text-ink">${sparkSvg.avg}</strong></span>
+                <span>MAX: <strong class="text-ink">${sparkSvg.max}</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subscriber Event Timeline -->
+        <div class="bg-surface bd-frame">
+          <div class="px-3.5 py-2 bg-stone bd-b-frame mono text-[10px] font-bold uppercase tracking-wider">Timeline Event Pelanggan</div>
+          <div class="divide-y divide-rule mono text-[11px]">
+            ${c.events.slice(0, 6).map(ev => {
+              const badge = ev.type === 'LOS' || ev.type === 'DYING GASP' ? 'bg-crimsonTint text-crimsonOp' : (ev.type === 'HIGH RX' ? 'bg-amberTint text-amberOp' : (ev.type === 'RECOVERY' ? 'bg-emeraldTint text-emeraldOp' : 'bg-stone text-ink'));
+              return `<div class="px-3.5 py-2 flex items-center gap-3">
+                <span class="text-muted shrink-0">${esc(ev.time)}</span>
+                <span class="px-1.5 py-0.5 text-[9px] font-bold ${badge} shrink-0">${esc(ev.type)}</span>
+                <span class="truncate">${esc(ev.msg)}</span>
+              </div>`;
+            }).join('')}
+          </div>
         </div>
       `;
+    }
 
-      try {
-        const res = await fetch('/api/scan-pon', {
+    function buildLinearGaugeSvg(rx, isLos, color) {
+      const W = 720, H = 68;
+      const toX = v => (( -10 - v ) / 25) * (W - 24) + 12; // -10 -> left, -35 -> right
+      const x15 = toX(-15), x23 = toX(-23), x27 = toX(-27), x35 = toX(-35), x10 = toX(-10);
+      const valClamped = isLos ? -35 : Math.max(-35, Math.min(-10, Number(rx)));
+      const needleX = toX(valClamped);
+      const ticks = [-10, -15, -20, -23, -25, -27, -30, -35];
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" role="img" aria-label="Optical Attenuation Linear Gauge">
+          <defs>
+            <pattern id="critHatch" width="8" height="8" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#C9242E" stroke-width="2" stroke-opacity="0.25" />
+            </pattern>
+          </defs>
+          <!-- Safe / Margin / Critical bands -->
+          <rect x="${x10}" y="14" width="${x15 - x10}" height="18" fill="#EAE6DD" stroke="#1C1B18" stroke-width="1"/>
+          <rect x="${x15}" y="14" width="${x23 - x15}" height="18" fill="#E3F3EC" stroke="#1C1B18" stroke-width="1"/>
+          <rect x="${x23}" y="14" width="${x27 - x23}" height="18" fill="#FDF1DC" stroke="#1C1B18" stroke-width="1"/>
+          <rect x="${x27}" y="14" width="${x35 - x27}" height="18" fill="url(#critHatch)" stroke="#1C1B18" stroke-width="1"/>
+
+          <!-- Band Labels -->
+          <text x="${(x15 + x23)/2}" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#0D7A54">SAFE (-15..-23)</text>
+          <text x="${(x23 + x27)/2}" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#C27400">MARGIN</text>
+          <text x="${(x27 + x35)/2}" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#C9242E">CRITICAL (&lt;-27)</text>
+
+          <!-- Tick marks -->
+          ${ticks.map(t => {
+            const tx = toX(t);
+            const isCrit = t === -27;
+            return `
+              <line x1="${tx}" y1="32" x2="${tx}" y2="${isCrit ? 46 : 40}" stroke="${isCrit ? '#C9242E' : '#1C1B18'}" stroke-width="${isCrit ? 2 : 1}"/>
+              <text x="${tx}" y="58" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="${isCrit ? 700 : 500}" fill="${isCrit ? '#C9242E' : '#5C5951'}">${t}</text>
+            `;
+          }).join('')}
+
+          <!-- Animated Needle Marker -->
+          <g style="transition: transform 0.45s cubic-bezier(.22,1,.36,1);" transform="translate(${needleX}, 0)">
+            <line x1="0" y1="6" x2="0" y2="38" stroke="#141412" stroke-width="2.5"/>
+            <polygon points="-5,2 5,2 0,10" fill="${color}" stroke="#141412" stroke-width="1"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function buildSparklineSvg(history, custId) {
+      const valid = history.filter(p => p.rx !== null);
+      if (valid.length === 0) {
+        return {
+          svg: `<div class="h-[130px] flex items-center justify-center bg-paper bd-rule mono text-[11px] text-muted">Tidak ada data sinyal 24 jam (LOS).</div>`,
+          min: '--', avg: '--', max: '--'
+        };
+      }
+      const vals = valid.map(p => p.rx);
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const avgV = vals.reduce((a, b) => a + b, 0) / vals.length;
+
+      const W = 440, H = 132, padL = 32, padR = 10, padT = 10, padB = 20;
+      const yMin = -32, yMax = -14;
+      const toX = idx => padL + (idx / (history.length - 1)) * (W - padL - padR);
+      const toY = v => padT + ((yMax - v) / (yMax - yMin)) * (H - padT - padB);
+      const threshY = toY(-27);
+
+      const pathD = history.map((p, i) => {
+        if (p.rx === null) return '';
+        const prevValid = i > 0 && history[i - 1].rx !== null;
+        return `${prevValid ? 'L' : 'M'} ${toX(i).toFixed(1)} ${toY(p.rx).toFixed(1)}`;
+      }).join(' ');
+
+      const dots = history.map((p, i) => {
+        if (p.rx === null) return '';
+        const cx = toX(i).toFixed(1), cy = toY(p.rx).toFixed(1);
+        const col = p.rx >= -23 ? '#0D7A54' : (p.rx > -27 ? '#C27400' : '#C9242E');
+        return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${col}" stroke="#FFFFFF" stroke-width="1" class="cursor-pointer"
+          onmouseenter="document.getElementById('spark-hover-readout').innerText='${p.time} · ${p.rx} dBm'"
+          onmouseleave="document.getElementById('spark-hover-readout').innerText='Arahkan kursor'" />`;
+      }).join('');
+
+      const svg = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">
+          <!-- Y-axis ticks -->
+          ${[-15, -20, -25, -27, -30].map(yVal => `
+            <line x1="${padL}" y1="${toY(yVal)}" x2="${W - padR}" y2="${toY(yVal)}" stroke="${yVal === -27 ? '#C9242E' : '#E2DDD2'}" stroke-dasharray="${yVal === -27 ? '4 3' : ''}" stroke-width="1"/>
+            <text x="${padL - 5}" y="${toY(yVal) + 3}" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="${yVal === -27 ? '#C9242E' : '#5C5951'}">${yVal}</text>
+          `).join('')}
+          <path d="${pathD}" fill="none" stroke="#141412" stroke-width="1.8"/>
+          ${dots}
+          <text x="${padL}" y="${H - 4}" font-family="JetBrains Mono" font-size="8.5" fill="#5C5951">${history[0]?.time || ''}</text>
+          <text x="${W - padR}" y="${H - 4}" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="#5C5951">${history[history.length - 1]?.time || ''}</text>
+        </svg>
+      `;
+
+      return {
+        svg,
+        min: `${minV.toFixed(1)} dBm`,
+        avg: `${avgV.toFixed(1)} dBm`,
+        max: `${maxV.toFixed(1)} dBm`
+      };
+    }
+
+    // ---------------------------------------------------------------------
+    // ACTIONS: CEK REDAMAN, REBOOT (2-click inline), COPY, WEB ONT
+    // ---------------------------------------------------------------------
+    async function triggerCekRedaman(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      const qId = 'Q-' + Math.floor(1000 + Math.random() * 9000);
+      const job = { queueId: qId, target: c.pppoe, label: `Cek Redaman ${c.pppoe}`, status: 'processing' };
+      activeQueues.unshift(job);
+      updateTicker();
+      renderInspector();
+      addTrapLog('QUEUE', c.olt, c.pppoe, `Job ${qId} queued: cek-redaman`);
+
+      if (CONFIG.MODE === 'live') {
+        try {
+          const res = await fetch(apiUrl('/api/cek-redaman'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ serverKey, oltIp, pon: ponNumber })
-        });
-        const data = await res.json();
-        pollScanPonResult(data.queueId, oltLabel, ponNumber, serverKey);
+            body: JSON.stringify({ serverKey: c.olt, username: c.pppoe })
+          });
+          const data = await res.json();
+          const realQ = data.queueId || qId;
+          job.queueId = realQ;
+          pollLiveQueue(realQ, job, (resultData) => {
+            const match = (resultData?.olt || '').match(/([-\d.]+)\s*dBm/);
+            if (match) applyRedamanResult(c, Number(match[1]), realQ);
+          });
+          return;
+        } catch (err) {
+          job.status = 'done';
+          showToast('API ERROR', 'Gagal menghubungi /api/cek-redaman.', 'crimson');
+          renderInspector();
+          updateTicker();
+          return;
+        }
+      }
 
-      } catch (err) {
-        showToast('ERROR', 'Gagal memanggil antrian API', 'rose');
-        closeModal('pon-modal');
+      // Demo simulation
+      setTimeout(() => {
+        const delta = (Math.random() - 0.5) * 0.8;
+        const newRx = c.rx === null ? -20.4 : Number(Math.max(-31.5, Math.min(-15.5, c.rx + delta)).toFixed(2));
+        applyRedamanResult(c, newRx, qId);
+        job.status = 'done';
+        updateTicker();
+      }, 1500);
+    }
+
+    function applyRedamanResult(c, newRx, qId) {
+      c.rx = newRx;
+      c.oltRx = Number((newRx - 1.1).toFixed(2));
+      c.status = newRx <= -25.0 ? 'HIGH RX' : 'ONLINE';
+      c.lastCheck = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+      c.history.push({ time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), rx: newRx });
+      if (c.history.length > 24) c.history.shift();
+      c.events.unshift({ time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), type: 'QUEUE', msg: `Cek Redaman (${qId}): ${newRx} dBm` });
+      addTrapLog('QUEUE', c.olt, c.pppoe, `Job ${qId} done — RX: ${newRx} dBm`);
+      showToast('CEK REDAMAN SELESAI', `${c.pppoe} → ${newRx} dBm`, newRx >= -23 ? 'emerald' : (newRx > -27 ? 'amber' : 'crimson'));
+      renderSpectrumStrip();
+      renderRail();
+      renderInspector();
+    }
+
+    function handleRebootClick(id) {
+      if (rebootArmId !== id) {
+        rebootArmId = id;
+        renderInspector();
+        clearTimeout(rebootArmTimer);
+        rebootArmTimer = setTimeout(() => {
+          rebootArmId = null;
+          renderInspector();
+        }, 4000);
+        return;
+      }
+      rebootArmId = null;
+      clearTimeout(rebootArmTimer);
+      executeRebootOnt(id);
+    }
+
+    async function executeRebootOnt(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      renderInspector();
+      addTrapLog('QUEUE', c.olt, c.pppoe, `Perintah reboot-ont dikirim (${c.mac})`);
+      if (CONFIG.MODE === 'live') {
+        try {
+          await fetch(apiUrl('/api/reboot-ont'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ serverKey: c.olt, username: c.pppoe, mac: c.mac })
+          });
+        } catch (err) {
+          showToast('API ERROR', 'Gagal menghubungi /api/reboot-ont.', 'crimson');
+          return;
+        }
+      }
+      c.events.unshift({ time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), type: 'RECOVERY', msg: 'ONT reboot requested via workbench' });
+      showToast('REBOOT DIKIRIM', `ONT ${c.pppoe} sedang restart...`, 'amber');
+      renderInspector();
+    }
+
+    function copyCustomerWa(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      const text = [
+        `*RNB//OPTIC TROUBLESHOOT*`,
+        `Nama: ${c.name}`,
+        `PPPoE: ${c.pppoe}`,
+        `Status: ${c.status}`,
+        `RX Power: ${c.rx === null ? 'LOS / OFF' : c.rx + ' dBm'}`,
+        `OLT/PON: ${c.olt} · ${c.pon} (ONT #${c.ontId})`,
+        `ODP: ${c.odp}`,
+        `IP: ${c.ip}`,
+        `MAC: ${c.mac}`,
+        `SN: ${c.sn}`
+      ].join('\n');
+      copyToClipboard(text, 'Data teknisi disalin untuk WhatsApp!');
+    }
+
+    function copyToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('COPIED', msg, 'emerald');
+      } catch (_) {
+        showToast('GAGAL COPY', 'Salin manual dari layar.', 'crimson');
+      }
+      ta.remove();
+    }
+
+    function openWebOnt(ip) {
+      if (!ip || ip === '-') return showToast('IP INVALID', 'IP ONT tidak tersedia.', 'amber');
+      window.open(`http://${ip}`, '_blank', 'noopener');
+    }
+
+    // ---------------------------------------------------------------------
+    // VIEW 2: SPECTRUM HISTOGRAM + OLT & PON MATRIX
+    // ---------------------------------------------------------------------
+    function renderSpectrumView() {
+      const bins = [
+        { label: '>-18', min: -18, max: 0, color: '#0D7A54', filter: 'OPTIMAL', count: 0 },
+        { label: '-18..-20', min: -20, max: -18, color: '#0D7A54', filter: 'OPTIMAL', count: 0 },
+        { label: '-20..-22', min: -22, max: -20, color: '#0D7A54', filter: 'OPTIMAL', count: 0 },
+        { label: '-22..-24', min: -24, max: -22, color: '#C27400', filter: 'WARNING', count: 0 },
+        { label: '-24..-26', min: -26, max: -24, color: '#C27400', filter: 'WARNING', count: 0 },
+        { label: '-26..-28', min: -28, max: -26, color: '#C9242E', filter: 'CRITICAL', count: 0 },
+        { label: '<-28', min: -99, max: -28, color: '#C9242E', filter: 'CRITICAL', count: 0 },
+        { label: 'LOS', isLos: true, color: '#1C1B18', filter: 'LOS', count: 0 }
+      ];
+
+      customers.forEach(c => {
+        if (classifySubscriber(c) === 'LOS') {
+          bins[7].count++;
+        } else {
+          const rx = Number(c.rx);
+          const b = bins.find(x => !x.isLos && rx >= x.min && rx < x.max) || bins[0];
+          b.count++;
+        }
+      });
+
+      const maxCnt = Math.max(1, ...bins.map(b => b.count));
+      const W = 760, H = 190, barGap = 16, padB = 34, padT = 24;
+      const barW = (W - 40 - barGap * (bins.length - 1)) / bins.length;
+
+      document.getElementById('spectrum-histogram').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[560px] h-auto block">
+          <defs>
+            <pattern id="losHist" width="8" height="8" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="#1C1B18"/>
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#5C5951" stroke-width="2"/>
+            </pattern>
+          </defs>
+          <line x1="16" y1="${H - padB}" x2="${W - 16}" y2="${H - padB}" stroke="#1C1B18" stroke-width="1"/>
+          ${bins.map((b, idx) => {
+            const h = (b.count / maxCnt) * (H - padB - padT);
+            const x = 20 + idx * (barW + barGap);
+            const y = H - padB - h;
+            return `
+              <g class="cursor-pointer" onclick="setSpectrumFilter('${b.filter}')">
+                <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, h)}" fill="${b.isLos ? 'url(#losHist)' : b.color}" stroke="#141412" stroke-width="1"/>
+                <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#141412">${b.count}</text>
+                <text x="${x + barW / 2}" y="${H - 14}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#5C5951">${b.label}</text>
+              </g>
+            `;
+          }).join('')}
+        </svg>
+      `;
+
+      // OLT & PON Port Matrix
+      document.getElementById('pon-matrix-container').innerHTML = OLTS.map(olt => {
+        const ponTiles = olt.pons.map(pon => {
+          const list = customers.filter(c => c.olt === olt.id && c.pon === pon);
+          const onList = list.filter(c => classifySubscriber(c) !== 'LOS');
+          const avg = onList.length ? (onList.reduce((a, b) => a + Number(b.rx), 0) / onList.length).toFixed(1) : '--';
+          const worst = onList.length ? Math.min(...onList.map(c => Number(c.rx))).toFixed(1) : (list.length ? 'LOS' : '--');
+          const nOpt = list.filter(c => classifySubscriber(c) === 'OPTIMAL').length;
+          const nWrn = list.filter(c => classifySubscriber(c) === 'WARNING').length;
+          const nCrt = list.filter(c => classifySubscriber(c) === 'CRITICAL').length;
+          const nLos = list.filter(c => classifySubscriber(c) === 'LOS').length;
+          const tot = list.length || 1;
+
+          return `
+            <div class="p-3 bg-paper bd-rule flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="mono text-[11px] font-bold">${esc(pon)}</span>
+                <span class="mono text-[10px] text-muted">${list.length} ONT</span>
+              </div>
+              <div class="h-2 bd-frame flex overflow-hidden bg-stone">
+                <div style="width:${(nOpt/tot)*100}%" class="bg-emeraldOp"></div>
+                <div style="width:${(nWrn/tot)*100}%" class="bg-amberOp"></div>
+                <div style="width:${(nCrt/tot)*100}%" class="bg-crimsonOp"></div>
+                <div style="width:${(nLos/tot)*100}%" class="hatch-los"></div>
+              </div>
+              <div class="flex items-center justify-between mono text-[10px]">
+                <span class="text-muted">AVG <strong class="text-ink">${avg}</strong></span>
+                <span class="text-muted">WRST <strong class="${worst === 'LOS' || Number(worst) <= -27 ? 'text-crimsonOp' : 'text-ink'}">${worst}</strong></span>
+              </div>
+              <button type="button" onclick="triggerScanPon('${esc(olt.id)}','${esc(pon)}')" class="hw-btn hw-btn-flat !py-1 !text-[9px] w-full">SCAN PON</button>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-surface bd-frame">
+            <div class="px-4 py-2.5 bg-stone bd-b-frame flex items-center justify-between">
+              <span class="font-bold text-xs uppercase">${esc(olt.id)}</span>
+              <span class="mono text-[10px] text-muted">${esc(olt.ip)}</span>
+            </div>
+            <div class="p-3 grid grid-cols-2 gap-2.5">${ponTiles}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function triggerScanPon(oltId, pon) {
+      const qId = 'P-' + Math.floor(1000 + Math.random() * 9000);
+      const job = { queueId: qId, target: pon, label: `Scan ${oltId.split(' ').pop()} ${pon}`, status: 'processing' };
+      activeQueues.unshift(job);
+      updateTicker();
+      addTrapLog('QUEUE', oltId, '-', `Job ${qId}: scan-pon ${pon} dimulai`);
+      showToast('SCAN PON', `Memindai ${oltId} · ${pon}...`, 'orange');
+
+      if (CONFIG.MODE === 'live') {
+        try {
+          await fetch(apiUrl('/api/scan-pon'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ serverKey: oltId, pon })
+          });
+        } catch (_) {}
+      }
+
+      setTimeout(() => {
+        job.status = 'done';
+        updateTicker();
+        addTrapLog('QUEUE', oltId, '-', `Job ${qId}: scan-pon ${pon} selesai`);
+        showToast('SCAN SELESAI', `${oltId} · ${pon} sinkron.`, 'emerald');
+      }, 1800);
+    }
+
+    // ---------------------------------------------------------------------
+    // VIEW 3: TRAP LOG
+    // ---------------------------------------------------------------------
+    function addTrapLog(type, olt, user, msg) {
+      trapLogs.unshift({
+        id: Date.now() + Math.random(),
+        time: nowWib(),
+        type,
+        olt,
+        user,
+        msg
+      });
+      if (trapLogs.length > 150) trapLogs.pop();
+      document.getElementById('nav-trap-count').innerText = trapLogs.length;
+      if (currentView === 'traplog') renderTrapLogs();
+      updateTicker();
+    }
+
+    function setTrapFilter(f) {
+      trapFilter = f;
+      document.querySelectorAll('#trap-filter-chips button').forEach(b => {
+        const act = b.dataset.trap === f;
+        b.classList.toggle('hw-btn-ink', act);
+      });
+      renderTrapLogs();
+    }
+
+    function renderTrapLogs() {
+      const filtered = trapFilter === 'ALL' ? trapLogs : trapLogs.filter(l => l.type === trapFilter);
+      document.getElementById('trap-log-count').innerText = `${filtered.length} event`;
+      const container = document.getElementById('trap-log-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-muted">Tidak ada event trap untuk filter ${esc(trapFilter)}.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(l => {
+        const badge = l.type === 'LOS' ? 'bg-ink text-white' : (l.type === 'DYING GASP' ? 'bg-signalOrange text-white' : (l.type === 'HIGH RX' ? 'bg-amberTint text-amberOp' : (l.type === 'RECOVERY' ? 'bg-emeraldTint text-emeraldOp' : 'bg-stone text-ink')));
+        const userEl = l.user && l.user !== '-'
+          ? `<button type="button" onclick="jumpToUser('${esc(l.user)}')" class="font-bold text-signalOrange hover:underline cursor-pointer">${esc(l.user)}</button>`
+          : `<span class="text-muted">-</span>`;
+        return `
+          <div class="px-4 py-2 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-1 hover:bg-paper">
+            <span class="text-muted shrink-0">${esc(l.time)}</span>
+            <span class="px-1.5 py-0.5 text-[9px] font-bold ${badge} shrink-0">${esc(l.type)}</span>
+            <span class="text-muted shrink-0 hidden sm:inline">[${esc(l.olt)}]</span>
+            ${userEl}
+            <span class="text-ink truncate">${esc(l.msg)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToUser(pppoe) {
+      const c = customers.find(x => x.pppoe.toLowerCase() === pppoe.toLowerCase());
+      if (c) {
+        switchView('workbench');
+        selectCustomer(c.id);
       }
     }
 
-    function pollScanPonResult(queueId, oltLabel, ponNumber, serverKey) {
-        const interval = setInterval(async () => {
-            try {
-                const res = await fetch(`/api/queue-result/${queueId}`);
-                const data = await res.json();
-                
-                if (data.status === 'done') {
-                    clearInterval(interval);
-                    closeModal('pon-modal');
-                    currentPonMacs = data.data.macs || [];
-                    document.getElementById('flt-pon-reset').classList.remove('hidden');
-                    document.getElementById('label-pon-filter').innerHTML = `<span class="text-amber-400 font-bold"><i class="fa-solid fa-filter"></i> OLT ${oltLabel} (PON ${ponNumber})</span>`;
-                    switchTab('list');
-                    showToast('BERHASIL', `Ditemukan ${currentPonMacs.length} pelanggan di ${oltLabel} PON ${ponNumber}`, 'emerald');
-                    renderTable(); 
-                    
-                } else if (data.status === 'error') {
-                    clearInterval(interval);
-                    closeModal('pon-modal');
-                    showToast('GAGAL BACA OLT', data.error || 'Terjadi kesalahan sistem', 'rose');
-                }
-            } catch(e) {
-                clearInterval(interval);
-                closeModal('pon-modal');
-            }
-        }, 2000);
+    function toggleAutoTrap() {
+      autoSimTrap = !autoSimTrap;
+      document.getElementById('auto-trap-label').innerText = `AUTO SIM: ${autoSimTrap ? 'ON' : 'OFF'}`;
+      document.getElementById('auto-trap-dot').classList.toggle('bg-emeraldOp', autoSimTrap);
+      document.getElementById('auto-trap-dot').classList.toggle('bg-muted', !autoSimTrap);
+      document.getElementById('auto-trap-dot').classList.toggle('pulse-dot', autoSimTrap);
     }
 
-    window.onload = function() {
-      document.getElementById('flt-all').classList.add('on');
-      document.getElementById('tab-btn-list').classList.add('on');
-      loadCustomersFromMikrotik();
-      setInterval(loadCustomersFromMikrotik, 30000);
+    function clearTrapLogs() {
+      trapLogs = [];
+      document.getElementById('nav-trap-count').innerText = '0';
+      renderTrapLogs();
+      updateTicker();
+    }
+
+    function exportTrapCsv() {
+      const rows = [['TIME', 'TYPE', 'OLT', 'USER', 'MESSAGE'], ...trapLogs.map(l => [l.time, l.type, l.olt, l.user, l.msg])];
+      const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rnb-trap-log-${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('EXPORT BERHASIL', 'File CSV trap log diunduh.', 'emerald');
+    }
+
+    // ---------------------------------------------------------------------
+    // VIEW 4: AKTIVASI PROVISIONING
+    // ---------------------------------------------------------------------
+    function getAktivasiPayload() {
+      return {
+        nama: document.getElementById('act-nama').value || '',
+        wa: document.getElementById('act-wa').value || '',
+        odp: document.getElementById('act-odp').value || '',
+        serverKey: document.getElementById('act-olt').value,
+        pon: document.getElementById('act-pon').value,
+        username: document.getElementById('act-pppoe').value || '',
+        sn: document.getElementById('act-sn').value || '',
+        model: document.getElementById('act-model').value,
+        action: document.getElementById('act-action').value
+      };
+    }
+
+    function updatePayloadPreview() {
+      document.getElementById('aktivasi-json-preview').innerText = JSON.stringify(getAktivasiPayload(), null, 2);
+    }
+
+    function copyJsonPayload() {
+      copyToClipboard(JSON.stringify(getAktivasiPayload(), null, 2), 'JSON payload disalin.');
+    }
+
+    async function submitAktivasi(e) {
+      e.preventDefault();
+      const payload = getAktivasiPayload();
+      const btn = document.getElementById('btn-submit-aktivasi');
+      btn.disabled = true;
+      btn.innerText = 'MENGIRIM...';
+
+      if (CONFIG.MODE === 'live') {
+        try {
+          const res = await fetch(apiUrl('/api/aktivasi'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+        } catch (err) {
+          btn.disabled = false;
+          btn.innerText = 'KIRIM AKTIVASI →';
+          return showToast('GAGAL AKTIVASI', 'Endpoint /api/aktivasi tidak merespons.', 'crimson');
+        }
+      }
+
+      setTimeout(() => {
+        aktivasiHistory.unshift({ time: nowWib(), user: payload.username, olt: payload.serverKey, action: payload.action });
+        document.getElementById('aktivasi-history').innerHTML = aktivasiHistory.map(h => `
+          <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+            <div><strong class="text-ink">${esc(h.user)}</strong> <span class="text-muted">· ${esc(h.action)}</span></div>
+            <span class="text-emeraldOp font-bold shrink-0">${esc(h.time)}</span>
+          </div>
+        `).join('');
+        addTrapLog('QUEUE', payload.serverKey, payload.username, `Aktivasi dikirim (${payload.action})`);
+        showToast('AKTIVASI BERHASIL', `Tiket ${payload.username} diproses.`, 'emerald');
+        btn.disabled = false;
+        btn.innerText = 'KIRIM AKTIVASI →';
+      }, 650);
+    }
+
+    // ---------------------------------------------------------------------
+    // BOTTOM UTILITY BAR & TICKER
+    // ---------------------------------------------------------------------
+    function toggleBottomDrawer() {
+      drawerOpen = !drawerOpen;
+      document.getElementById('bottom-drawer').style.height = drawerOpen ? '190px' : '0px';
+      document.getElementById('drawer-caret').innerText = drawerOpen ? '▼ TUTUP' : '▲ DETAIL';
+    }
+
+    function updateTicker() {
+      const latest = trapLogs[0];
+      if (latest) {
+        document.getElementById('ticker-latest').innerText = `[${latest.time}] ${latest.type} · ${latest.user} — ${latest.msg}`;
+      }
+      const running = activeQueues.filter(q => q.status !== 'done');
+      document.getElementById('ticker-queue').innerText = `QUEUE: ${running.length} AKTIF`;
+      document.getElementById('drawer-traps').innerHTML = trapLogs.slice(0, 8).map(l => `
+        <div class="truncate text-[#EAE6DD]"><span class="text-[#A8A398]">${esc(l.time)}</span> <strong class="text-signalOrange">${esc(l.type)}</strong> ${esc(l.user)} — ${esc(l.msg)}</div>
+      `).join('');
+      document.getElementById('drawer-queues').innerHTML = activeQueues.slice(0, 5).map(q => `
+        <div class="flex justify-between gap-2 text-[#EAE6DD]">
+          <span class="truncate">${esc(q.label)}</span>
+          <span class="${q.status === 'done' ? 'text-[#5EEAD4]' : 'text-signalOrange'}">${esc(q.status.toUpperCase())}</span>
+        </div>
+      `).join('') || `<div class="text-[#A8A398]">Tidak ada job antrian.</div>`;
+    }
+
+    // ---------------------------------------------------------------------
+    // MODALS: CONFIG, CMD PALETTE, SCAN PON
+    // ---------------------------------------------------------------------
+    function openConfigModal() {
+      document.getElementById('cfg-api-base').value = CONFIG.API_BASE;
+      document.getElementById('cfg-socket-url').value = CONFIG.SOCKET_URL;
+      setCfgMode(CONFIG.MODE);
+      const m = document.getElementById('config-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeConfigModal() {
+      const m = document.getElementById('config-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    let pendingCfgMode = CONFIG.MODE;
+    function setCfgMode(mode) {
+      pendingCfgMode = mode;
+      document.getElementById('cfg-mode-demo').className = mode === 'demo' ? 'hw-btn hw-btn-ink' : 'hw-btn hw-btn-flat';
+      document.getElementById('cfg-mode-live').className = mode === 'live' ? 'hw-btn hw-btn-orange' : 'hw-btn hw-btn-flat';
+    }
+    function saveConfig() {
+      CONFIG.MODE = pendingCfgMode;
+      CONFIG.API_BASE = document.getElementById('cfg-api-base').value.trim();
+      CONFIG.SOCKET_URL = document.getElementById('cfg-socket-url').value.trim();
+      try { localStorage.setItem('rnb_optic_cfg', JSON.stringify(CONFIG)); } catch (_) {}
+      updateModeBadge();
+      closeConfigModal();
+      showToast('CONFIG TERSIMPAN', `Mode aktif: ${CONFIG.MODE.toUpperCase()}`, 'emerald');
+      if (CONFIG.MODE === 'live') loadLiveCustomers();
+    }
+    function updateModeBadge() {
+      const live = CONFIG.MODE === 'live';
+      document.getElementById('mode-label').innerText = live ? 'LIVE' : 'DEMO';
+      document.getElementById('mode-dot').className = `w-2 h-2 rounded-full inline-block ${live ? 'bg-emeraldOp pulse-dot' : 'bg-amberOp'}`;
+    }
+
+    async function loadLiveCustomers() {
+      try {
+        const res = await fetch(apiUrl('/api/customers'));
+        const data = await res.json();
+        if (data.success && Array.isArray(data.customers) && data.customers.length) {
+          customers = data.customers.map((c, i) => ({
+            id: i + 1,
+            name: c.name,
+            pppoe: c.name,
+            olt: c.node || 'Hioso HA7304 Sukamelang',
+            site: (c.node || 'RNB').slice(0, 3).toUpperCase(),
+            pon: 'PON 1/1',
+            ontId: i + 1,
+            odp: c.node || '-',
+            ip: c.ip || '-',
+            mac: c.mac || '-',
+            sn: '-',
+            model: 'ONT',
+            rx: c.status === 'ONLINE' && !Number.isNaN(parseFloat(c.rx)) ? parseFloat(c.rx) : null,
+            tx: 2.1,
+            oltRx: -21.0,
+            temp: 40,
+            volt: 3.3,
+            status: c.status === 'ONLINE' ? 'ONLINE' : 'LOS',
+            uptime: '-',
+            lastCheck: nowWib(),
+            history: genHistory(parseFloat(c.rx) || -21, c.status !== 'ONLINE'),
+            events: []
+          }));
+          selectedId = customers[0].id;
+          renderSpectrumStrip();
+          renderRail();
+          renderInspector();
+          showToast('LIVE SYNC OK', `${customers.length} pelanggan dimuat.`, 'emerald');
+        }
+      } catch (_) {
+        showToast('LIVE SYNC GAGAL', 'Fallback tetap menggunakan data lokal.', 'amber');
+      }
+    }
+
+    function pollLiveQueue(queueId, job, onDone) {
+      const t = setInterval(async () => {
+        try {
+          const res = await fetch(apiUrl(`/api/queue-result/${queueId}`));
+          const data = await res.json();
+          if (data.status === 'done') {
+            clearInterval(t);
+            job.status = 'done';
+            updateTicker();
+            onDone(data.data);
+          } else if (data.status === 'error') {
+            clearInterval(t);
+            job.status = 'done';
+            updateTicker();
+          }
+        } catch (_) {
+          clearInterval(t);
+          job.status = 'done';
+          updateTicker();
+        }
+      }, 2000);
+    }
+
+    function openCmdPalette() {
+      const m = document.getElementById('cmd-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      const inp = document.getElementById('cmd-input');
+      inp.value = '';
+      renderCmdResults();
+      setTimeout(() => inp.focus(), 20);
+    }
+    function closeCmdPalette() {
+      const m = document.getElementById('cmd-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function renderCmdResults() {
+      const q = (document.getElementById('cmd-input').value || '').toLowerCase().trim();
+      const matches = customers.filter(c => !q || `${c.name} ${c.pppoe} ${c.ip} ${c.olt}`.toLowerCase().includes(q)).slice(0, 8);
+      document.getElementById('cmd-results').innerHTML = matches.map(c => {
+        const cat = classifySubscriber(c);
+        return `
+          <div onclick="closeCmdPalette(); switchView('workbench'); selectCustomer(${c.id});" class="px-3.5 py-2.5 flex items-center justify-between hover:bg-paper cursor-pointer">
+            <div>
+              <div class="mono text-xs font-bold">${esc(c.pppoe)} <span class="font-sans font-normal text-muted">· ${esc(c.name)}</span></div>
+              <div class="mono text-[10px] text-muted">${esc(c.olt)} · ${esc(c.ip)}</div>
+            </div>
+            <span class="mono text-xs font-bold" style="color:${catColor(cat)}">${cat === 'LOS' ? 'LOS' : c.rx + ' dBm'}</span>
+          </div>
+        `;
+      }).join('') || `<div class="p-4 text-center mono text-xs text-muted">Tidak ditemukan.</div>`;
+    }
+
+    function openScanPonModal() {
+      const m = document.getElementById('scan-pon-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeScanPonModal() {
+      const m = document.getElementById('scan-pon-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // ---------------------------------------------------------------------
+    // KEYBOARD SHORTCUTS (/, Cmd+K, ArrowUp/Down, R, 1-4)
+    // ---------------------------------------------------------------------
+    document.addEventListener('keydown', (e) => {
+      const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCmdPalette();
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeCmdPalette();
+        closeConfigModal();
+        closeScanPonModal();
+        return;
+      }
+      if (inField) return;
+      if (e.key === '/') { e.preventDefault(); openCmdPalette(); }
+      else if (e.key === '1') switchView('workbench');
+      else if (e.key === '2') switchView('spectrum');
+      else if (e.key === '3') switchView('traplog');
+      else if (e.key === '4') switchView('aktivasi');
+      else if (e.key.toLowerCase() === 'r' && currentView === 'workbench') {
+        triggerCekRedaman(selectedId);
+      } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && currentView === 'workbench') {
+        e.preventDefault();
+        const list = getFilteredCustomers();
+        const idx = list.findIndex(c => c.id === selectedId);
+        const next = e.key === 'ArrowDown' ? Math.min(list.length - 1, idx + 1) : Math.max(0, idx - 1);
+        if (list[next]) selectCustomer(list[next].id, false);
+      }
+    });
+
+    // ---------------------------------------------------------------------
+    // AUTO SIMULATED TRAPS (DEMO MODE)
+    // ---------------------------------------------------------------------
+    setInterval(() => {
+      if (!autoSimTrap || CONFIG.MODE !== 'demo') return;
+      const sample = customers[Math.floor(Math.random() * customers.length)];
+      const pool = ['RECOVERY', 'HIGH RX', 'QUEUE'];
+      const t = pool[Math.floor(Math.random() * pool.length)];
+      const msgs = {
+        RECOVERY: `Heartbeat OK (${sample.pon})`,
+        'HIGH RX': `Fluktuasi redaman terdeteksi: ${sample.rx ?? -27.5} dBm`,
+        QUEUE: `Auto-telemetry poll selesai`
+      };
+      addTrapLog(t, sample.olt, sample.pppoe, msgs[t]);
+    }, 6500);
+
+    // Live Clock
+    setInterval(() => {
+      document.getElementById('live-clock').innerText = nowWib() + ' WIB';
+    }, 1000);
+
+    // ---------------------------------------------------------------------
+    // INIT
+    // ---------------------------------------------------------------------
+    window.onload = function () {
+      updateModeBadge();
+      document.getElementById('nav-trap-count').innerText = trapLogs.length;
+      document.getElementById('live-clock').innerText = nowWib() + ' WIB';
+      renderSpectrumStrip();
+      renderRail();
+      renderInspector();
+      updateTicker();
+      updatePayloadPreview();
+      if (CONFIG.MODE === 'live') loadLiveCustomers();
     };
   </script>
 </body>
