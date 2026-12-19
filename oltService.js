@@ -112,11 +112,7 @@ async function cekRedamanHSAirpoCibarola(oltConfig, mac, control = {}) {
 // ==========================================
 async function cekRedamanHioso(oltConfig, mac, control = {}) {
     let searchMac = mac.substring(0, 16);
-    if (
-        oltConfig.label.includes('Cibarola') ||
-        oltConfig.label.includes('8Pon') ||
-        oltConfig.label.includes('Jabong')
-    ) searchMac = mac.substring(0, 15);
+    if (oltConfig.label.includes('Cibarola') || oltConfig.label.includes('8Pon')) searchMac = mac.substring(0, 15);
     
     console.log(`\n🔍 [${oltConfig.label}] Mulai cek (Puppeteer Fast Mode)...`);
     console.log(`MAC dicari: ${searchMac} (Panjang: ${searchMac.length})`);
@@ -159,7 +155,7 @@ async function cekRedamanHioso(oltConfig, mac, control = {}) {
         console.log(`   ✅ HTTP Basic Auth sukses`);
         await new Promise(r => setTimeout(r, 2000));
 
-        // MODE 1: HIOSO CIBAROLA / 8 PON SUKAMELANG / JABONG (IFRAME)
+        // MODE 1: HIOSO CIBAROLA / 8 PON SUKAMELANG (IFRAME)
         if (oltConfig.iframe) {
             console.log(`   Mode: Iframe`);
             let leftFrame = null;
